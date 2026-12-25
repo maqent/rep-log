@@ -63,6 +63,10 @@ nav button[aria-label=Profile] svg{width:2rem;height:2rem}
 .f1{animation:f1 1.8s steps(1) infinite}.f2{opacity:0;animation:f2 1.8s steps(1) infinite}
 @keyframes f1{50%{opacity:0}}@keyframes f2{50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.f1{animation:none;opacity:.3}.f2{animation:none;opacity:1}}
+#week{background:var(--card);border-radius:12px;padding:.75rem;font-weight:600}progress{display:block;width:100%;height:.6rem;accent-color:var(--acc);margin-top:.4rem}
+#recent{align-items:center}
+#toast{position:fixed;left:1rem;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom,0px));max-width:28rem;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:var(--ink);color:var(--bg);border-radius:12px;padding:.5rem .5rem .5rem 1rem}
+#toast button{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -71,6 +75,7 @@ nav button[aria-label=Profile] svg{width:2rem;height:2rem}
 
 <div id="msg" role="status">Loading your data…</div>
 <section id="pick">
+<div id="week"></div><div class="chips" id="recent"></div>
 <input id="q" type="search" placeholder="Search exercise, e.g. wide push-ups" aria-label="Search exercise">
 <div id="groups"></div><div class="panel"><div class="head"><strong id="vtitle"></strong><button id="edit">Edit list</button></div><div id="list"></div><div id="editor" hidden><input id="new" placeholder="New exercise in this category" aria-label="New exercise"><p><button id="addex">Add</button> <button id="restore">Restore removed</button></p></div></div>
 <figure id="pic"></figure>
@@ -79,7 +84,7 @@ nav button[aria-label=Profile] svg{width:2rem;height:2rem}
 <section id="log">
 <div class="step"><button id="minus">−1</button><input id="num" type="number" min="1" inputmode="numeric" value="10" aria-label="Reps or seconds"><button id="plus">+1</button></div>
 <p><button id="last" hidden></button></p><button class="pri" id="add" disabled>Log set</button><p id="rest"></p>
-<h2>Today</h2><div id="today"></div>
+<h2>Today</h2><p id="sum"></p><div id="today"></div>
 </section>
 <section id="history"><div id="hist"></div></section>
 <section id="max">
@@ -87,9 +92,10 @@ nav button[aria-label=Profile] svg{width:2rem;height:2rem}
 <button class="pri" id="msave" disabled>Save max</button>
 <h2>Personal records</h2><div id="maxes"></div>
 </section>
-<section id="profile"><h2>Reports</h2><div class="stats" id="stats"></div><h2>Last 30 days by exercise</h2><div id="by"></div><p><button id="csv">Download CSV</button></p><h2>Account</h2><p id="acct"></p><div id="login" hidden><input id="email" type="email" placeholder="Email" autocomplete="username" aria-label="Email"><p><input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"></p><button class="pri" id="signin">Sign in</button></div><p><button id="sync" hidden>Sync now</button> <button id="signout" hidden>Sign out</button></p><h2>My equipment</h2><p>Floor exercises are always shown. Search finds everything.</p><div class="chips" id="eq"></div><h2>Settings</h2><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="dreps">Default reps</label><input id="dreps" type="number" min="1" inputmode="numeric" value="10"><h2>About us</h2><p>Rep Log is a simple calisthenics diary: log your sets, track your records and keep your streak going.</p></section>
+<section id="profile"><h2>Reports</h2><div class="stats" id="stats"></div><h2>Last 30 days by exercise</h2><div id="by"></div><p><button id="csv">Download CSV</button></p><h2>Account</h2><p id="acct"></p><div id="login" hidden><input id="email" type="email" placeholder="Email" autocomplete="username" aria-label="Email"><p><input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"></p><button class="pri" id="signin">Sign in</button></div><p><button id="sync" hidden>Sync now</button> <button id="signout" hidden>Sign out</button></p><h2>My equipment</h2><p>Floor exercises are always shown. Search finds everything.</p><div class="chips" id="eq"></div><h2>Settings</h2><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="goal">Workouts per week (goal)</label><input id="goal" type="number" min="1" max="7" inputmode="numeric" value="3"><label for="dreps">Default reps</label><input id="dreps" type="number" min="1" inputmode="numeric" value="10"><h2>About us</h2><p>Rep Log is a simple calisthenics diary: log your sets, track your records and keep your streak going.</p></section>
 
 </main>
+<div id="toast" role="status" hidden><span id="ttext"></span><button id="undo">Undo</button></div>
 <nav><button data-t="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log</button><button data-t="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>History</button><button data-t="max"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.500 4.500 4 4.500M16 6h3.500c0 3-1.500 4.500-4 4.500M12 13v4M8 20h8"/></svg>Max</button><button data-t="profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg></button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -130,7 +136,7 @@ const groups=[...Object.keys(GROUPS),MINE].filter(g=>g===MINE||inGroup(g).length
 $("groups").replaceChildren(...groups.map(g=>chip(g,!q&&g===grp,()=>{grp=g;$("q").value="";const first=inGroup(g)[0];first?pickEx(first):render()})));
 const hit=q?all.filter(n=>n.toLowerCase().includes(q.toLowerCase())):inGroup(grp);
 $("vtitle").textContent=q?"Search results":`${grp}: variations`;
-$("list").replaceChildren(...hit.map(n=>{const row=el("div",null,"v");row.append(chip(n,n===sel,()=>{$("q").value="";pickEx(n)}));
+$("list").replaceChildren(...hit.map(n=>{const row=el("div",null,"v");row.append(chip(n,n===sel,()=>{$("q").value="";pickEx(n);$("pic").scrollIntoView({behavior:"smooth",block:"start"})}));
 if(editing){const d=el("button","Remove");d.onclick=()=>{cfg.hidden.push(n);if(sel===n)sel=inGroup(grp)[0]||"Push-ups";change()};row.append(d)}return row}));
 if(q&&!all.some(n=>n.toLowerCase()===q.toLowerCase()))$("list").append(chip(`Add “${q}”`,false,()=>addEx(q,MINE)));
 $("edit").textContent=editing?"Done":"Edit list";$("editor").hidden=!editing;$("restore").hidden=!cfg.hidden.length}
@@ -192,6 +198,12 @@ $("pic").innerHTML=p?`<svg viewBox="0 -6 120 86" aria-hidden="true"><path class=
 $("pic").append(el("figcaption",TIPS[sel]?`${sel}: ${TIPS[sel]}`:sel))}
 function render(){
 list();picture();
+const goal=prefs.goal||3,off=(new Date().getDay()+6)%7,done=[...Array(off+1).keys()].filter(i=>days[ago(i)]?.sets.length).length;
+$("goal").value=goal;$("week").replaceChildren(el("span",done>=goal?`Weekly goal reached: ${done} workouts`:`This week: ${done} of ${goal} workouts`));
+const bar=el("progress");bar.max=goal;bar.value=Math.min(done,goal);$("week").append(bar);
+const recent=[...new Set(Object.keys(days).sort().reverse().flatMap(k=>[...days[k].sets].reverse().map(x=>x.ex)))].filter(n=>!cfg.hidden.includes(n)).slice(0,4);
+$("recent").replaceChildren(...(recent.length?[el("small","Recent:")]:[]),...recent.map(n=>chip(n,n===sel,()=>{$("q").value="";pickEx(n)})));
+const t=days[ago(0)]?.sets||[];$("sum").textContent=t.length?`${t.length} sets · ${new Set(t.map(x=>x.ex)).size} exercises`:"";
 $("eq").replaceChildren(...Object.entries(EQUIP).map(([k,v])=>chip(v,myEq().includes(k),()=>{const e=myEq();setPref("eq",e.includes(k)?e.filter(x=>x!==k):[...e,k]);render()})));
 document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab));
 for(const t of ["log","history","max","profile"])$(t).hidden=t!==tab;
@@ -218,7 +230,15 @@ $("q").oninput=list;
 $("edit").onclick=()=>{editing=!editing;list()};$("addex").onclick=()=>addEx($("new").value,grp);$("restore").onclick=()=>{cfg.hidden=[];change()};
 $("minus").onclick=()=>$("num").value=Math.max(1,num("num")-1);
 $("plus").onclick=()=>$("num").value=num("num")+1;
-$("add").onclick=()=>{const n=num("num");if(!n)return;const k=ago(0),sets=[...(days[k]?.sets||[]),{id:uid(),ex:sel,n,w:kg()}];days[k]={sets};restAt=Date.now();save();$("msg").textContent=`Logged ${sel}: ${n} ${unit(sel)}${kgText(kg())}`;render()};
+let toastTimer;
+$("add").onclick=()=>{const n=num("num");if(!n)return;const k=ago(0),w=kg(),ex=sel,id=uid();
+const before=Math.max(0,...Object.values(days).flatMap(d=>d.sets).filter(x=>x.ex===ex&&(x.w||0)===w).map(x=>x.n));
+days[k]={sets:[...(days[k]?.sets||[]),{id,ex,n,w}]};restAt=Date.now();save();
+$("ttext").textContent=(before&&n>before?"New best! ":"Logged: ")+`${ex}, ${n} ${unit(ex)}${kgText(w)}`;$("toast").hidden=false;
+navigator.vibrate?.(40);clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,5000);
+$("undo").onclick=()=>{const x=days[k].sets.findIndex(a=>a.id===id);if(x>=0){restAt=0;$("rest").textContent="";delSet(k,x)}$("toast").hidden=true};render()};
+$("goal").onchange=()=>{setPref("goal",Math.min(7,num("goal")||3));render()};
+$("num").onfocus=$("kg").onfocus=e=>e.target.select();
 $("mdate").value=ago(0);
 $("kminus").onclick=()=>$("kg").value=Math.max(0,kg()-2.5);
 $("kplus").onclick=()=>$("kg").value=kg()+2.5;
