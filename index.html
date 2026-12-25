@@ -1,0 +1,170 @@
+f<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rep Log</title>
+<meta name="apple-mobile-web-app-title" content="Rep Log">
+<meta name="claude:search" content="A calisthenics workout tracker. Search an exercise, log reps or seconds, see history, day streaks and totals, save personal maxes, and export CSV. A mobile-friendly training log.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9ecef;--card:#fff;--ink:#17202b;--mute:#5b6675;--line:#ccd3db;--acc:#1f4fd8;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141a22;--card:#1e2631;--ink:#eef1f5;--mute:#9aa6b6;--line:#323d4c;--acc:#7d9dff;--on:#0e1526}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141a22;--card:#1e2631;--ink:#eef1f5;--mute:#9aa6b6;--line:#323d4c;--acc:#7d9dff;--on:#0e1526}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1rem 1rem 5rem}
+h1,h2,.big{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.1}
+h1{font-size:2rem}h2{font-size:1.4rem;margin:1.25rem 0 .5rem}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.chips button[aria-pressed=true]{background:var(--acc);color:var(--on)}label{display:block;margin:.75rem 0 .25rem}select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem;width:100%}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:.6rem .8rem}
+button{cursor:pointer}button:disabled{opacity:.5}
+nav button{flex:1;border:0;background:none;border-radius:0;font-weight:600;padding:.9rem 0;font-size:.9rem}
+nav button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 3px var(--acc)}
+.pri{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600;width:100%}
+input{width:100%}
+.list{max-height:15rem;overflow:auto;margin:.5rem 0;background:var(--card);border-radius:8px}
+.list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.list button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.step{display:flex;gap:.5rem;margin:.5rem 0}.step input{text-align:center;font-size:1.5rem}.step button{min-width:3.5rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--mute)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.stats div{background:var(--card);border-radius:8px;padding:.75rem}.big{font-size:2.5rem}
+#msg{color:var(--mute);min-height:1.4em;margin:.5rem 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Rep Log</h1>
+
+<div id="msg" role="status">Loading your data…</div>
+<section id="pick">
+<input id="q" type="search" placeholder="Search exercise, e.g. wide push-ups" aria-label="Search exercise">
+<div class="chips" id="groups"></div><div class="chips" id="list"></div>
+<label for="kg">Added weight, kg (0 = bodyweight)</label><div class="step"><button id="kminus">−2.5</button><input id="kg" type="number" min="0" step="0.5" inputmode="decimal" value="0"><button id="kplus">+2.5</button></div>
+</section>
+<section id="log">
+<div class="step"><button id="minus">−1</button><input id="num" type="number" min="1" inputmode="numeric" value="10" aria-label="Reps or seconds"><button id="plus">+1</button></div>
+<p><button id="last" hidden></button></p><button class="pri" id="add" disabled>Log set</button><p id="rest"></p>
+<h2>Today</h2><div id="today"></div>
+</section>
+<section id="history"><div id="hist"></div></section>
+<section id="max">
+<div class="step"><input id="mval" type="number" min="1" inputmode="numeric" placeholder="Max" aria-label="Max value"><input id="mdate" type="date" aria-label="Date"></div>
+<button class="pri" id="msave" disabled>Save max</button>
+<h2>Personal records</h2><div id="maxes"></div>
+</section>
+<section id="profile"><h2>Account</h2><p id="acct"></p><div id="login" hidden><input id="email" type="email" placeholder="Email" autocomplete="username" aria-label="Email"><p><input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"></p><button class="pri" id="signin">Sign in</button></div><p><button id="sync" hidden>Sync now</button> <button id="signout" hidden>Sign out</button></p><h2>Settings</h2><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="dreps">Default reps</label><input id="dreps" type="number" min="1" inputmode="numeric" value="10"><h2>About us</h2><p>Rep Log is a simple calisthenics diary: log your sets, track your records and keep your streak going.</p></section>
+<section id="reports"><div class="stats" id="stats"></div><h2>Last 30 days by exercise</h2><div id="by"></div><p><button id="csv">Download CSV</button></p></section>
+</main>
+<nav><button data-t="log">Log</button><button data-t="history">History</button><button data-t="max">Max</button><button data-t="reports">Reports</button><button data-t="profile">Profile</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your Supabase project URL and publishable (anon) key between the quotes
+const SUPABASE_URL="https://ayscvujmchxhxowsrvcr.supabase.co";
+const SUPABASE_KEY="sb_publishable_tbMEO3fajNmTEm6oJI8R8g_vwXK5Vb9";
+const GROUPS={"Push-ups":["Push-ups","Wide push-ups","Close-grip push-ups","Reverse-grip push-ups","Diamond push-ups","Decline push-ups","Incline push-ups","Pike push-ups","Archer push-ups","Handstand push-ups"],"Pull-ups":["Pull-ups","Wide pull-ups","Close-grip pull-ups","Chin-ups","Australian rows","Muscle-ups"],"Dips":["Dips","Bench dips"],"Legs":["Squats","Jump squats","Pistol squats","Lunges","Calf raises"],"Core":["Sit-ups","Crunches","Leg raises","Hanging knee raises","Burpees"],"Holds":["Plank (sec)","Hollow hold (sec)","L-sit (sec)","Dead hang (sec)","Handstand hold (sec)"]};
+const BASE=Object.values(GROUPS).flat();
+let grp="";
+const kgText=w=>w?` · +${w} kg`:"";
+const kg=()=>Math.max(0,Number($("kg").value)||0);
+const $=i=>document.getElementById(i);
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return key(d)};
+let days={},maxes={},gone={},owner="",sel="Push-ups",tab="log",ready=true,sb=null,user=null,busy=false,again=false,restAt=0;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const slug=n=>encodeURIComponent(n.toLowerCase()).replace(/[^a-z0-9_-]/g,"_").slice(0,100);
+const unit=n=>n.endsWith("(sec)")?"sec":"reps";
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function row(box,title,sub,onDel){const r=el("div",null,"row"),t=el("div",title);t.append(el("small",sub));r.append(t);
+if(onDel){const b=el("button","Delete");b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Confirm delete";return}onDel()};r.append(b)}box.append(r)}
+function names(){return [...new Set([...BASE,...Object.values(days).flatMap(d=>d.sets.map(s=>s.ex)),...Object.values(maxes).map(m=>m.ex)])]}
+function chip(text,on,fn){const b=el("button",text);b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
+function list(){const q=$("q").value.trim(),all=names(),mine=all.filter(n=>!BASE.includes(n)),groups=Object.keys(GROUPS);if(mine.length)groups.push("My exercises");
+$("groups").replaceChildren(...(q?[]:groups.map(g=>chip(g,g===grp,()=>{grp=g;pickEx((GROUPS[g]||mine)[0])}))));
+let hit=q?all.filter(n=>n.toLowerCase().includes(q.toLowerCase())):grp?(GROUPS[grp]||mine):[];
+if(q&&!all.some(n=>n.toLowerCase()===q.toLowerCase()))hit=[...hit,q];
+$("list").replaceChildren(...hit.map(n=>chip(all.includes(n)?n:`Add “${n}”`,n===sel,()=>{$("q").value="";pickEx(n)})))}
+function pickEx(n){if(n!==sel)$("kg").value=0;sel=n;render()}
+function persist(){try{localStorage.setItem("replog",JSON.stringify({days,maxes,gone,owner}))}catch(e){$("msg").textContent="Could not save on this device."}}
+function save(){persist();sync()}
+function delSet(day,i){const x=days[day].sets[i];gone[x.id]=1;days[day].sets=days[day].sets.filter(s=>s.id!==x.id);save();render()}
+function union(a=[],b=[]){return [...new Map([...a,...b].map(x=>[x.id,x])).values()].filter(x=>!gone[x.id])}
+function merge(r){Object.assign(gone,r.gone);
+for(const k of new Set([...Object.keys(days),...Object.keys(r.days||{})]))days[k]={sets:union(r.days?.[k]?.sets,days[k]?.sets)};
+for(const k of new Set([...Object.keys(maxes),...Object.keys(r.maxes||{})])){const x=maxes[k]||r.maxes[k];maxes[k]={ex:x.ex,history:union(r.maxes?.[k]?.history,maxes[k]?.history)}}}
+async function sync(){if(!user)return;if(busy){again=true;return}busy=true;$("msg").textContent="Syncing…";
+try{const got=await sb.from("replog").select("data").eq("user_id",user.id).maybeSingle();if(got.error)throw got.error;
+if(got.data)merge(got.data.data);persist();
+const put=await sb.from("replog").upsert({user_id:user.id,data:{days,maxes,gone}});if(put.error)throw put.error;
+$("msg").textContent="Synced."}catch(e){$("msg").textContent="Saved on this device. Sync failed, try again later."}
+busy=false;render();if(again){again=false;sync()}}
+function streaks(){const have=Object.keys(days).filter(k=>days[k].sets.length).sort();
+let best=0,run=0,prev="";for(const k of have){const d=new Date(k+"T12:00");d.setDate(d.getDate()-1);run=key(d)===prev?run+1:1;best=Math.max(best,run);prev=k}
+return {cur:prev===ago(0)||prev===ago(1)?run:0,best,total:have.length}}
+function render(){
+list();
+document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab));
+for(const t of ["log","history","max","reports","profile"])$(t).hidden=t!==tab;
+$("pick").hidden=tab!=="log"&&tab!=="max";
+$("add").disabled=$("msave").disabled=!ready;
+$("add").textContent=`Log ${sel}`;$("msave").textContent=`Save max for ${sel}`;
+const fill=(id,keys,empty)=>{const box=$(id);box.replaceChildren();for(const k of keys){if(!days[k]?.sets.length)continue;if(id==="hist")box.append(el("h2",k));days[k].sets.forEach((s,i)=>row(box,s.ex,`${s.n} ${unit(s.ex)}${kgText(s.w)}`,()=>delSet(k,i)))}if(!box.children.length)box.append(el("p",empty))};
+fill("today",[ago(0)],"No sets yet today. Pick an exercise and log one.");
+fill("hist",Object.keys(days).sort().reverse(),"Your logged sets will appear here.");
+const m=$("maxes");m.replaceChildren();
+for(const x of Object.values(maxes)){const h=[...x.history].sort((a,b)=>b.v-a.v);if(h.length)for(const w of [...new Set(h.map(r=>r.w||0))].sort((a,b)=>a-b)){const t=h.filter(r=>(r.w||0)===w);row(m,`${x.ex}: ${t[0].v} ${unit(x.ex)}${kgText(w)}`,"Set on "+t[0].date+(t[1]?` · previous ${t[1].v} (${t[1].date})`:""))}}
+if(!m.children.length)m.append(el("p","No records yet. Pick an exercise and save your max."));
+const s=streaks(),sum={};let week=0;
+for(const [k,d] of Object.entries(days)){if(k>=ago(6)&&d.sets.length)week++;if(k>=ago(29))for(const t of d.sets){sum[t.ex]??={n:0,c:0};sum[t.ex].n+=t.n;sum[t.ex].c++}}
+$("stats").replaceChildren(...[["Current day streak",s.cur],["Best streak",s.best],["Workout days, last 7",week],["Workout days, all time",s.total]].map(([l,v])=>{const d=el("div",l);d.append(el("div",v,"big"));return d}));
+const prev=Object.keys(days).sort().reverse().flatMap(k=>[...days[k].sets].reverse()).find(x=>x.ex===sel);
+$("last").hidden=!prev;if(prev){$("last").textContent=`Last time: ${prev.n} ${unit(sel)}${kgText(prev.w)} (tap to use)`;$("last").onclick=()=>{$("num").value=prev.n;$("kg").value=prev.w||0}}
+const by=$("by");by.replaceChildren();for(const [n,v] of Object.entries(sum).sort((a,b)=>b[1].c-a[1].c))row(by,n,`${v.n} ${unit(n)} in ${v.c} sets`);
+if(!by.children.length)by.append(el("p","Nothing logged in the last 30 days."));
+}
+const num=i=>{const v=Math.floor(Number($(i).value));return v>0?v:0};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+$("q").oninput=list;
+$("minus").onclick=()=>$("num").value=Math.max(1,num("num")-1);
+$("plus").onclick=()=>$("num").value=num("num")+1;
+$("add").onclick=()=>{const n=num("num");if(!n)return;const k=ago(0),sets=[...(days[k]?.sets||[]),{id:uid(),ex:sel,n,w:kg()}];days[k]={sets};restAt=Date.now();save();$("msg").textContent=`Logged ${sel}: ${n} ${unit(sel)}${kgText(kg())}`;render()};
+$("mdate").value=ago(0);
+$("kminus").onclick=()=>$("kg").value=Math.max(0,kg()-2.5);
+$("kplus").onclick=()=>$("kg").value=kg()+2.5;
+let prefs={};try{prefs=JSON.parse(localStorage.getItem("replog-prefs"))||{}}catch(e){}
+const applyPrefs=()=>{prefs.theme?document.documentElement.dataset.theme=prefs.theme:delete document.documentElement.dataset.theme;$("theme").value=prefs.theme||"";$("num").value=$("dreps").value=prefs.reps||10};
+const setPref=(k,v)=>{prefs[k]=v;try{localStorage.setItem("replog-prefs",JSON.stringify(prefs))}catch(e){}applyPrefs()};
+$("theme").onchange=()=>setPref("theme",$("theme").value);
+$("dreps").onchange=()=>setPref("reps",num("dreps")||10);
+applyPrefs();
+$("msave").onclick=()=>{const v=num("mval"),date=$("mdate").value;if(!v||!date){$("msg").textContent="Enter a max and a date.";return}
+const id=slug(sel),data={ex:sel,history:[...(maxes[id]?.history||[]),{id:uid(),v,date,w:kg()}]};maxes[id]=data;save();$("mval").value="";$("msg").textContent="Max saved.";render()};
+function start(){ready=true;$("msg").textContent="";render()}
+function local(){$("acct").textContent="Not signed in. Data stays in this browser only.";try{const s=JSON.parse(localStorage.getItem("replog"));if(s){days=s.days;maxes=s.maxes}}catch(e){}start();$("msg").textContent="Saving on this device only."}
+$("csv").onclick=()=>{const q=v=>'"'+String(v).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';
+const out=["date,exercise,value,unit,type,weight_kg"];for(const k of Object.keys(days).sort())for(const s of days[k].sets)out.push([k,q(s.ex),s.n,unit(s.ex),"set",s.w||0].join());
+for(const x of Object.values(maxes))for(const h of x.history)out.push([h.date,q(x.ex),h.v,unit(x.ex),"max",h.w||0].join());
+const a=el("a");a.href=URL.createObjectURL(new Blob([out.join("\n")],{type:"text/csv"}));a.download="rep-log.csv";a.click()};
+setInterval(()=>{if(restAt){const t=Math.floor((Date.now()-restAt)/1000);$("rest").textContent=t>600?"":`Rest ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}},1000);
+function account(u){user=u;const on=!!u;
+$("login").hidden=!sb||on;$("signout").hidden=$("sync").hidden=!on;
+$("acct").textContent=on?`Signed in as ${u.email}`:sb?"Sign in to sync your phone and laptop.":"Sync is not set up. Data stays in this browser.";
+if(on){if(owner&&owner!==u.id){days={};maxes={};gone={}}owner=u.id;persist();render();sync()}}
+try{const d=JSON.parse(localStorage.getItem("replog"));if(d){days=d.days||{};maxes=d.maxes||{};gone=d.gone||{};owner=d.owner||""}}catch(e){}
+$("msg").textContent="";
+if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+sb.auth.getSession().then(x=>account(x.data.session?.user||null));
+$("signin").onclick=async()=>{const x=await sb.auth.signInWithPassword({email:$("email").value,password:$("pass").value});if(x.error)$("msg").textContent=x.error.message;else account(x.data.user)};
+$("signout").onclick=async()=>{await sb.auth.signOut({scope:"local"});account(null)};
+$("sync").onclick=sync;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()})}
+else account(null);
+render();
+</script>
+</body>
+</html>
