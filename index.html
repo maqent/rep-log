@@ -51,6 +51,18 @@ nav button[aria-label=Profile] svg{width:2rem;height:2rem}
 #rest{text-align:center;font:700 1.6rem "Barlow Condensed",sans-serif;margin:.5rem 0}
 #last{width:100%;border-style:dashed;background:none}
 @media(prefers-reduced-motion:reduce){button:active{transform:none!important}}
+#pic{margin:.75rem 0;background:var(--card);border-radius:12px;padding:.75rem;text-align:center}#pic svg{width:100%;max-width:15rem;height:auto;fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}#pic .g{stroke:var(--mute);stroke-width:2}figcaption{color:var(--mute);font-size:.9rem}
+#pic img{display:block;width:100%;max-width:12rem;margin:auto;border-radius:8px}
+#groups{display:flex;overflow-x:auto;border-bottom:2px solid var(--line);margin:.75rem 0}
+#groups button{flex:none;border:0;background:none;border-radius:0;font-weight:600;color:var(--mute)}
+#groups button[aria-pressed=true]{color:var(--acc);box-shadow:inset 0 -3px var(--acc)}
+.panel{background:var(--card);border-radius:12px;padding:.75rem}.head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.v{display:flex;gap:.4rem;margin-top:.4rem}.v button:first-child,#list>button{flex:1;width:100%;text-align:left}
+.v button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#pic svg{max-width:11rem;stroke-width:5}#pic .g{stroke:var(--mute);stroke-width:2.5}#pic .w{stroke:var(--ink);stroke-width:5}
+.f1{animation:f1 1.8s steps(1) infinite}.f2{opacity:0;animation:f2 1.8s steps(1) infinite}
+@keyframes f1{50%{opacity:0}}@keyframes f2{50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.f1{animation:none;opacity:.3}.f2{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -60,8 +72,9 @@ nav button[aria-label=Profile] svg{width:2rem;height:2rem}
 <div id="msg" role="status">Loading your data…</div>
 <section id="pick">
 <input id="q" type="search" placeholder="Search exercise, e.g. wide push-ups" aria-label="Search exercise">
-<div class="chips" id="groups"></div><div class="chips" id="list"></div>
-<label for="kg">Added weight, kg (0 = bodyweight)</label><div class="step"><button id="kminus">−2.5</button><input id="kg" type="number" min="0" step="0.5" inputmode="decimal" value="0"><button id="kplus">+2.5</button></div>
+<div id="groups"></div><div class="panel"><div class="head"><strong id="vtitle"></strong><button id="edit">Edit list</button></div><div id="list"></div><div id="editor" hidden><input id="new" placeholder="New exercise in this category" aria-label="New exercise"><p><button id="addex">Add</button> <button id="restore">Restore removed</button></p></div></div>
+<figure id="pic"></figure>
+<label for="kg">Weight, kg (0 = bodyweight, dumbbells: per hand)</label><div class="step"><button id="kminus">−2.5</button><input id="kg" type="number" min="0" step="0.5" inputmode="decimal" value="0"><button id="kplus">+2.5</button></div>
 </section>
 <section id="log">
 <div class="step"><button id="minus">−1</button><input id="num" type="number" min="1" inputmode="numeric" value="10" aria-label="Reps or seconds"><button id="plus">+1</button></div>
@@ -74,7 +87,7 @@ nav button[aria-label=Profile] svg{width:2rem;height:2rem}
 <button class="pri" id="msave" disabled>Save max</button>
 <h2>Personal records</h2><div id="maxes"></div>
 </section>
-<section id="profile"><h2>Reports</h2><div class="stats" id="stats"></div><h2>Last 30 days by exercise</h2><div id="by"></div><p><button id="csv">Download CSV</button></p><h2>Account</h2><p id="acct"></p><div id="login" hidden><input id="email" type="email" placeholder="Email" autocomplete="username" aria-label="Email"><p><input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"></p><button class="pri" id="signin">Sign in</button></div><p><button id="sync" hidden>Sync now</button> <button id="signout" hidden>Sign out</button></p><h2>Settings</h2><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="dreps">Default reps</label><input id="dreps" type="number" min="1" inputmode="numeric" value="10"><h2>About us</h2><p>Rep Log is a simple calisthenics diary: log your sets, track your records and keep your streak going.</p></section>
+<section id="profile"><h2>Reports</h2><div class="stats" id="stats"></div><h2>Last 30 days by exercise</h2><div id="by"></div><p><button id="csv">Download CSV</button></p><h2>Account</h2><p id="acct"></p><div id="login" hidden><input id="email" type="email" placeholder="Email" autocomplete="username" aria-label="Email"><p><input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"></p><button class="pri" id="signin">Sign in</button></div><p><button id="sync" hidden>Sync now</button> <button id="signout" hidden>Sign out</button></p><h2>My equipment</h2><p>Floor exercises are always shown. Search finds everything.</p><div class="chips" id="eq"></div><h2>Settings</h2><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="dreps">Default reps</label><input id="dreps" type="number" min="1" inputmode="numeric" value="10"><h2>About us</h2><p>Rep Log is a simple calisthenics diary: log your sets, track your records and keep your streak going.</p></section>
 
 </main>
 <nav><button data-t="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log</button><button data-t="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>History</button><button data-t="max"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.500 4.500 4 4.500M16 6h3.500c0 3-1.500 4.500-4 4.500M12 13v4M8 20h8"/></svg>Max</button><button data-t="profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg></button></nav>
@@ -84,8 +97,14 @@ nav button[aria-label=Profile] svg{width:2rem;height:2rem}
 const SUPABASE_URL="https://ayscvujmchxhxowsrvcr.supabase.co";
 const SUPABASE_KEY="sb_publishable_tbMEO3fajNmTEm6oJI8R8g_vwXK5Vb9";
 const GROUPS={"Push-ups":["Push-ups","Wide push-ups","Close-grip push-ups","Reverse-grip push-ups","Diamond push-ups","Decline push-ups","Incline push-ups","Pike push-ups","Archer push-ups","Handstand push-ups"],"Pull-ups":["Pull-ups","Wide pull-ups","Close-grip pull-ups","Chin-ups","Australian rows","Muscle-ups"],"Dips":["Dips","Bench dips"],"Legs":["Squats","Jump squats","Pistol squats","Lunges","Calf raises"],"Core":["Sit-ups","Crunches","Leg raises","Hanging knee raises","Burpees"],"Holds":["Plank (sec)","Hollow hold (sec)","L-sit (sec)","Dead hang (sec)","Handstand hold (sec)"]};
+Object.assign(GROUPS,{"Bench":["Dumbbell bench press","Incline dumbbell press","Dumbbell flyes","Barbell bench press","Incline barbell press"],"Dumbbells":["Dumbbell curls","Hammer curls","Dumbbell shoulder press","One-arm dumbbell row","Dumbbell squats","Dumbbell lunges"],"Kettlebell":["Kettlebell swings","Goblet squats","Kettlebell row","Kettlebell press","Kettlebell clean"]});
+const EQUIP={bar:"Pull-up bar",dips:"Parallel bars",bench:"Adjustable bench",db:"2 dumbbells",kb:"Kettlebell",bb:"Barbell"};
+function needs(n){if(GROUPS["Pull-ups"].includes(n)||n==="Hanging knee raises"||n.startsWith("Dead hang"))return["bar"];if(n==="Dips")return["dips"];if(n==="Bench dips")return["bench"];
+if(/barbell/i.test(n))return["bb","bench"];if(GROUPS.Bench.includes(n))return["db","bench"];if(GROUPS.Dumbbells.includes(n))return["db"];if(GROUPS.Kettlebell.includes(n))return["kb"];return[]}
+const myEq=()=>prefs.eq||["bar","dips","bench","db","kb"];
+const can=n=>needs(n).every(e=>myEq().includes(e));
 const BASE=Object.values(GROUPS).flat();
-let grp="";
+let grp="Push-ups",editing=false,cfg={hidden:[],custom:[],t:0};
 const kgText=w=>w?` · +${w} kg`:"";
 const kg=()=>Math.max(0,Number($("kg").value)||0);
 const $=i=>document.getElementById(i);
@@ -100,30 +119,80 @@ function row(box,title,sub,onDel){const r=el("div",null,"row"),t=el("div",title)
 if(onDel){const b=el("button","Delete");b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Confirm delete";return}onDel()};r.append(b)}box.append(r)}
 function names(){return [...new Set([...BASE,...Object.values(days).flatMap(d=>d.sets.map(s=>s.ex)),...Object.values(maxes).map(m=>m.ex)])]}
 function chip(text,on,fn){const b=el("button",text);b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
-function list(){const q=$("q").value.trim(),all=names(),mine=all.filter(n=>!BASE.includes(n)),groups=Object.keys(GROUPS);if(mine.length)groups.push("My exercises");
-$("groups").replaceChildren(...(q?[]:groups.map(g=>chip(g,g===grp,()=>{grp=g;pickEx((GROUPS[g]||mine)[0])}))));
-let hit=q?all.filter(n=>n.toLowerCase().includes(q.toLowerCase())):grp?(GROUPS[grp]||mine):[];
-if(q&&!all.some(n=>n.toLowerCase()===q.toLowerCase()))hit=[...hit,q];
-$("list").replaceChildren(...hit.map(n=>chip(all.includes(n)?n:`Add “${n}”`,n===sel,()=>{$("q").value="";pickEx(n)})))}
+const MINE="My exercises";
+function inGroup(g){const own=cfg.custom.filter(c=>c.g===g).map(c=>c.n),rest=g===MINE?names().filter(n=>!BASE.includes(n)&&!cfg.custom.some(c=>c.n===n)):(GROUPS[g]||[]).filter(can);
+return [...rest,...own].filter(n=>!cfg.hidden.includes(n))}
+function change(){cfg.t=Date.now();save();render()}
+function addEx(n,g){n=n.trim();if(!n)return;const known=names().find(x=>x.toLowerCase()===n.toLowerCase());
+cfg.hidden=cfg.hidden.filter(x=>x!==(known||n));if(!known)cfg.custom.push({n,g});$("q").value=$("new").value="";sel=known||n;$("kg").value=0;change()}
+function list(){const q=$("q").value.trim(),all=names().filter(n=>!cfg.hidden.includes(n));
+const groups=[...Object.keys(GROUPS),MINE].filter(g=>g===MINE||inGroup(g).length);
+$("groups").replaceChildren(...groups.map(g=>chip(g,!q&&g===grp,()=>{grp=g;$("q").value="";const first=inGroup(g)[0];first?pickEx(first):render()})));
+const hit=q?all.filter(n=>n.toLowerCase().includes(q.toLowerCase())):inGroup(grp);
+$("vtitle").textContent=q?"Search results":`${grp}: variations`;
+$("list").replaceChildren(...hit.map(n=>{const row=el("div",null,"v");row.append(chip(n,n===sel,()=>{$("q").value="";pickEx(n)}));
+if(editing){const d=el("button","Remove");d.onclick=()=>{cfg.hidden.push(n);if(sel===n)sel=inGroup(grp)[0]||"Push-ups";change()};row.append(d)}return row}));
+if(q&&!all.some(n=>n.toLowerCase()===q.toLowerCase()))$("list").append(chip(`Add “${q}”`,false,()=>addEx(q,MINE)));
+$("edit").textContent=editing?"Done":"Edit list";$("editor").hidden=!editing;$("restore").hidden=!cfg.hidden.length}
 function pickEx(n){if(n!==sel)$("kg").value=0;sel=n;render()}
-function persist(){try{localStorage.setItem("replog",JSON.stringify({days,maxes,gone,owner}))}catch(e){$("msg").textContent="Could not save on this device."}}
+function persist(){try{localStorage.setItem("replog",JSON.stringify({days,maxes,gone,owner,cfg}))}catch(e){$("msg").textContent="Could not save on this device."}}
 function save(){persist();sync()}
 function delSet(day,i){const x=days[day].sets[i];gone[x.id]=1;days[day].sets=days[day].sets.filter(s=>s.id!==x.id);save();render()}
 function union(a=[],b=[]){return [...new Map([...a,...b].map(x=>[x.id,x])).values()].filter(x=>!gone[x.id])}
-function merge(r){Object.assign(gone,r.gone);
+function merge(r){if((r.cfg?.t||0)>cfg.t)cfg=r.cfg;Object.assign(gone,r.gone);
 for(const k of new Set([...Object.keys(days),...Object.keys(r.days||{})]))days[k]={sets:union(r.days?.[k]?.sets,days[k]?.sets)};
 for(const k of new Set([...Object.keys(maxes),...Object.keys(r.maxes||{})])){const x=maxes[k]||r.maxes[k];maxes[k]={ex:x.ex,history:union(r.maxes?.[k]?.history,maxes[k]?.history)}}}
 async function sync(){if(!user)return;if(busy){again=true;return}busy=true;$("msg").textContent="Syncing…";
 try{const got=await sb.from("replog").select("data").eq("user_id",user.id).maybeSingle();if(got.error)throw got.error;
 if(got.data)merge(got.data.data);persist();
-const put=await sb.from("replog").upsert({user_id:user.id,data:{days,maxes,gone}});if(put.error)throw put.error;
+const put=await sb.from("replog").upsert({user_id:user.id,data:{days,maxes,gone,cfg}});if(put.error)throw put.error;
 $("msg").textContent="Synced."}catch(e){$("msg").textContent="Saved on this device. Sync failed, try again later."}
 busy=false;render();if(again){again=false;sync()}}
 function streaks(){const have=Object.keys(days).filter(k=>days[k].sets.length).sort();
 let best=0,run=0,prev="";for(const k of have){const d=new Date(k+"T12:00");d.setDate(d.getDate()-1);run=key(d)===prev?run+1:1;best=Math.max(best,run);prev=k}
 return {cur:prev===ago(0)||prev===ago(1)?run:0,best,total:have.length}}
+const G="M5 74H115",B="M25 8H95",BN="M30 58H90M40 58V74M80 58V74",h=(x,y,d,w="")=>[x,y,d,w];
+const legs="M60 42L52 72M60 42L68 72",arm="M60 26L48 44M60 26L72 44",torso="M60 22V42";
+const POSES={
+push:[G,h(96,34,"M18 70L86 43L88 70"),h(98,56,"M18 70L88 62L76 56L88 70")],
+incline:["M5 74H115M82 74V54H112V74",h(88,22,"M20 70L79 33L92 52"),h(96,36,"M20 70L87 46L78 52L92 52")],
+decline:["M5 74H115M8 74V48H32V74",h(98,40,"M24 45L88 49L90 70"),h(100,58,"M24 45L90 62L78 56L90 70")],
+pike:[G,h(88,56,"M24 72L56 24L80 48L94 72"),h(94,66,"M24 72L60 30L86 60L76 56L94 72")],
+hs:[G,h(60,56,"M50 72L60 46L70 72M60 46V6"),h(60,66,"M50 72L42 58L60 56L78 58L70 72M60 56V16")],
+pull:[B,h(60,24,"M46 8L50 32H70L74 8M60 32V54L54 74M60 54L66 74"),h(60,5,"M46 8L38 24L60 18L82 24L74 8M60 18V40L54 60M60 40L66 60")],
+row:["M5 74H115M60 24H110M108 24V74",h(96,50,"M16 72L86 54L88 24"),h(96,30,"M16 72L86 34L100 40L88 24")],
+dip:["M28 44H50M70 44H92M32 44V74M88 44V74",h(60,9,"M44 44L46 22H74L76 44M60 22V46L52 58L58 68"),h(60,24,"M44 44L34 30L46 36H74L86 30L76 44M60 36V58L52 68L58 74")],
+bench:["M5 74H115M10 46H42M14 46V74M38 46V74",h(48,22,"M38 46L46 32L56 58L80 58L100 72"),h(48,34,"M38 46L28 40L46 46L58 68L82 62L100 72")],
+squat:[G,h(60,9,torso+"V44L52 58V74M60 44L68 58V74M60 27L84 32"),h(64,24,"M60 36L46 54L72 56L64 74M60 39L90 36")],
+jump:[G,h(64,24,"M60 36L46 54L72 56L64 74M60 39L42 52"),h(60,9,"M60 20V40L54 54L60 64M60 40L68 52L76 62M60 24L46 6M60 24L74 6")],
+lunge:[G,h(60,10,"M60 21V46L52 60V74M60 46L68 60V74"),h(60,22,"M60 33V54L84 54V74M60 54L46 72L24 72")],
+calf:[G,h(60,14,"M60 25V48V72L68 74M60 30L50 50"),h(60,7,"M60 18V41V65L68 74M60 23L50 43")],
+situp:[G,h(16,62,"M26 68L56 68L76 46L92 72"),h(46,34,"M50 44L56 68L76 46L92 72M51 48L74 46")],
+legs:[G,h(18,64,"M28 68H62H108M32 70H52"),h(18,64,"M28 68H62L68 18M32 70H52")],
+knees:[B,h(60,26,"M48 8L60 36L72 8M60 36V56V76"),h(60,26,"M48 8L60 36L72 8M60 36V54L84 46L80 66")],
+hang:[B,h(60,28,"M48 8L60 38L72 8M60 38V60L54 76M60 60L66 76")],
+plank:[G,h(98,46,"M16 70L86 54V72H106")],
+hollow:[G,h(94,44,"M12 52Q55 86 86 54L110 34")],
+lsit:["M5 74H115",h(46,22,"M46 33V56H102M46 36L54 74")],
+press:[BN,h(30,44,"M40 52H74L88 58V74M46 52V24",'M36 24H56'),h(30,44,"M40 52H74L88 58V74M46 52L34 62L46 40",'M36 40H56')],
+ipress:["M38 34L62 58H90M50 46V74M84 58V74",h(36,24,"M42 34L64 54L86 56L92 74M46 38L52 10",'M42 10H62'),h(36,24,"M42 34L64 54L86 56L92 74M46 38L38 48L54 28",'M44 28H64')],
+fly:[BN,h(30,44,"M40 52H74L88 58V74M46 52V24",'M40 24H52'),h(30,44,"M40 52H74L88 58V74M46 52L20 36",'M14 40L26 32')],
+curl:[G,h(60,9,torso+legs.slice(0)+"M60 26L60 44V58",'M52 60H68'),h(60,9,torso+legs+"M60 26L60 44L72 30",'M66 26L78 34')],
+ohp:[G,h(60,18,"M60 30V48L52 74M60 48L68 74M60 34L44 40V26M60 34L76 40V26",'M36 26H52M68 26H84'),h(60,18,"M60 30V48L52 74M60 48L68 74M60 34L48 4M60 34L72 4",'M40 4H56M64 4H80')],
+dbrow:["M5 74H115M76 52H112M94 52V74",h(90,28,"M48 46L82 34L92 52M48 46L42 60L40 74M48 46L60 60L58 74M76 36L72 62",'M64 62H80'),h(90,28,"M48 46L82 34L92 52M48 46L42 60L40 74M48 46L60 60L58 74M76 36L58 30L68 44",'M60 46H76')],
+swing:[G,h(76,30,"M48 46L70 34L56 56M48 46L58 60L50 74",'M50 58a6 6 0 1 0 12 0a6 6 0 1 0-12 0'),h(52,10,torso+legs+"M60 26H88",'M88 28a6 6 0 1 0 12 0a6 6 0 1 0-12 0')]};
+POSES.dbsq=[G,h(...POSES.squat[1].slice(0,2),POSES.squat[1][2],"M78 32H90"),h(...POSES.squat[2].slice(0,2),POSES.squat[2][2],"M84 36H96")];
+const TIPS={"Push-ups":"Hands shoulder-width, body straight","Wide push-ups":"Hands wider than shoulders","Close-grip push-ups":"Hands close together, elbows by your sides","Reverse-grip push-ups":"Fingers point back toward your feet","Diamond push-ups":"Thumbs and index fingers form a diamond","Decline push-ups":"Feet raised","Incline push-ups":"Hands raised","Archer push-ups":"Shift to one arm, keep the other straight","Pull-ups":"Palms away, shoulder-width","Wide pull-ups":"Grip wider than shoulders","Close-grip pull-ups":"Hands close together","Chin-ups":"Palms facing you","Pistol squats":"Squat on one leg"};
+function pose(n){const t=n.toLowerCase(),has=w=>t.includes(w);
+const map=[["incline d","ipress"],["incline barbell","ipress"],["bench press","press"],["flyes","fly"],["curl","curl"],["shoulder press","ohp"],["kettlebell press","ohp"],["kettlebell row","dbrow"],["dumbbell row","dbrow"],["swing","swing"],["clean","swing"],["goblet","dbsq"],["dumbbell squat","dbsq"],["dumbbell lunge","lunge"],["incline","incline"],["decline","decline"],["pike","pike"],["handstand","hs"],["push-up","push"],["knee raise","knees"],["dead hang","hang"],["muscle","pull"],["pull-up","pull"],["chin-up","pull"],["australian","row"],["bench dip","bench"],["dip","dip"],["jump","jump"],["burpee","jump"],["squat","squat"],["lunge","lunge"],["calf","calf"],["sit-up","situp"],["crunch","situp"],["leg raise","legs"],["plank","plank"],["hollow","hollow"],["l-sit","lsit"]];
+return map.find(([w])=>has(w))?.[1]}
+function picture(){const p=POSES[pose(sel)];
+const frame=(f,c)=>`<g class="${c}"><path d="${f[2]}"/><circle cx="${f[0]}" cy="${f[1]}" r="7"/><path class="w" d="${f[3]}"/></g>`;
+$("pic").innerHTML=p?`<svg viewBox="0 -6 120 86" aria-hidden="true"><path class="g" d="${p[0]}"/>${p[2]?frame(p[1],"f1")+frame(p[2],"f2"):frame(p[1],"")}</svg>`:"";
+$("pic").append(el("figcaption",TIPS[sel]?`${sel}: ${TIPS[sel]}`:sel))}
 function render(){
-list();
+list();picture();
+$("eq").replaceChildren(...Object.entries(EQUIP).map(([k,v])=>chip(v,myEq().includes(k),()=>{const e=myEq();setPref("eq",e.includes(k)?e.filter(x=>x!==k):[...e,k]);render()})));
 document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab));
 for(const t of ["log","history","max","profile"])$(t).hidden=t!==tab;
 $("pick").hidden=tab!=="log"&&tab!=="max";
@@ -146,6 +215,7 @@ if(!by.children.length)by.append(el("p","Nothing logged in the last 30 days."));
 const num=i=>{const v=Math.floor(Number($(i).value));return v>0?v:0};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
 $("q").oninput=list;
+$("edit").onclick=()=>{editing=!editing;list()};$("addex").onclick=()=>addEx($("new").value,grp);$("restore").onclick=()=>{cfg.hidden=[];change()};
 $("minus").onclick=()=>$("num").value=Math.max(1,num("num")-1);
 $("plus").onclick=()=>$("num").value=num("num")+1;
 $("add").onclick=()=>{const n=num("num");if(!n)return;const k=ago(0),sets=[...(days[k]?.sets||[]),{id:uid(),ex:sel,n,w:kg()}];days[k]={sets};restAt=Date.now();save();$("msg").textContent=`Logged ${sel}: ${n} ${unit(sel)}${kgText(kg())}`;render()};
@@ -170,8 +240,8 @@ setInterval(()=>{if(restAt){const t=Math.floor((Date.now()-restAt)/1000);$("rest
 function account(u){user=u;const on=!!u;
 $("login").hidden=!sb||on;$("signout").hidden=$("sync").hidden=!on;
 $("acct").textContent=on?`Signed in as ${u.email}`:sb?"Sign in to sync your phone and laptop.":"Sync is not set up. Data stays in this browser.";
-if(on){if(owner&&owner!==u.id){days={};maxes={};gone={}}owner=u.id;persist();render();sync()}}
-try{const d=JSON.parse(localStorage.getItem("replog"));if(d){days=d.days||{};maxes=d.maxes||{};gone=d.gone||{};owner=d.owner||""}}catch(e){}
+if(on){if(owner&&owner!==u.id){days={};maxes={};gone={};cfg={hidden:[],custom:[],t:0}}owner=u.id;persist();render();sync()}}
+try{const d=JSON.parse(localStorage.getItem("replog"));if(d){days=d.days||{};maxes=d.maxes||{};gone=d.gone||{};owner=d.owner||"";cfg=d.cfg||cfg}}catch(e){}
 $("msg").textContent="";
 if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 sb.auth.getSession().then(x=>account(x.data.session?.user||null));
