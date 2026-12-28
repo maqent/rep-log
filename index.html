@@ -155,7 +155,7 @@ const old=days[day].sets.find(x=>x.id===id),a=Math.max(0,+$("ea").value||0);gone
 days[k]={sets:[...(days[k]?.sets||[]),{...old,id:uid(),ex:$("eex").value,n,a,w:a?0:Math.max(0,+$("ew").value||0),note:$("enote").value.trim()}]};$("dlg").close();save();render();$("msg").textContent="Workout updated."};
 const match=(x,k)=>(!$("fcat").value||catOf(x.ex)===$("fcat").value)&&(!$("fex").value||x.ex===$("fex").value)&&(!$("feq").value||x.eq===$("feq").value)&&(!$("from").value||k>=$("from").value)&&(!$("to").value||k<=$("to").value);
 function options(id,pairs){const v=$(id).value;$(id).replaceChildren(new Option("All",""),...pairs.map(([k,t])=>new Option(t,k)));$(id).value=v}
-function history(){const sets=Object.entries(days).flatMap(([k,d])=>d.sets.map(x=>({...x,k}))),uniq=a=>[...new Set(a)];
+function showHistory(){const sets=Object.entries(days).flatMap(([k,d])=>d.sets.map(x=>({...x,k}))),uniq=a=>[...new Set(a)];
 options("fcat",uniq(sets.map(x=>catOf(x.ex))).map(c=>[c,c]));options("fex",uniq(sets.map(x=>x.ex)).map(k=>[k,label(k)]));options("feq",uniq(sets.map(x=>x.eq).filter(Boolean)).map(e=>[e,e]));
 const f=sets.filter(x=>match(x,x.k));cards("hstats",[["Workouts",uniq(f.map(x=>x.k)).length],["Sets",f.length],["Reps",f.reduce((t,x)=>t+(unit(x.ex)==="reps"?x.n:0),0)],["Last workout",day(f.map(x=>x.k).sort().at(-1))]])}
 for(const i of ["fcat","fex","feq","from","to"])$(i).onchange=()=>render();
@@ -194,7 +194,7 @@ $("mode").hidden=tab!=="log"&&tab!=="max";document.querySelectorAll("#mode butto
 $("pick").hidden=tab!=="log"&&tab!=="max";
 $("add").disabled=$("msave").disabled=!ready;
 $("add").textContent=`Log ${label(sel)}`;$("msave").textContent=`Save max for ${label(sel)}`;manage();showDrafts();
-history();
+showHistory();
 const fill=(id,keys,empty)=>{const box=$(id);box.replaceChildren();for(const k of keys){if(!days[k]?.sets.length)continue;if(id==="hist"){if(!days[k].sets.some(s=>match(s,k)))continue;box.append(el("h2",day(k)))}days[k].sets.forEach((s,i)=>{if(id==="hist"&&!match(s,k))return;row(box,label(s.ex),setText(s),()=>delSet(k,i));const b=el("button","Edit");b.onclick=()=>openEdit(k,s);box.lastChild.insertBefore(b,box.lastChild.lastChild)})}if(!box.children.length)box.append(el("p",empty))};
 fill("today",[$("ldate").value||ago(0)],"No sets on this date. Pick an exercise and log one.");
 fill("hist",Object.keys(days).sort().reverse(),"Your logged sets will appear here.");
@@ -252,9 +252,7 @@ $("wsave").onclick=()=>{const v=+val("wval"),d=val("wdate");if(!(v>0)||!d)return
 $("usave").onclick=()=>{const v=val("utime"),d=val("udate");if(!v||!d)return say("Enter a date and time.");for(const x of list2("u"))if(x.date===d&&x.id!==editId.u)drop(x.id);put1("u",{date:d,v,note:val("unote")});set({unote:""})};
 $("bsave").onclick=()=>{const t=val("btitle");if(!t)return say("Enter a book title.");put1("b",{date:"",title:t,author:val("bauthor"),total:+val("btotal")||0});set({btitle:"",bauthor:"",btotal:""})};
 $("rsave").onclick=()=>{const book=val("rbook"),d=val("rdate"),v=+val("rpages")||0,min=+val("rmin")||0;if(!book||!d||v<0||min<0||!(v||min))return say("Choose a book and enter pages or minutes.");put1("r",{book,date:d,v,min,note:val("rnote")});set({rpages:"",rmin:"",rnote:""})};
-for(const k of ["wunit","dfmt","tfmt"]){$(k).value=prefs[k]||$(k).value;$(k).onchange=()=>{setPref(k,$(k).value);render()}}
 $("rdate").value=ago(0);
-const hello=()=>$("pname").value=prefs.name||"";hello();$("pname").onchange=()=>setPref("name",val("pname"));
 const download=(name,text,type)=>{const a=el("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()};
 $("bexp").onclick=()=>download("rep-log-backup.json",JSON.stringify({days,maxes,gone,items}),"application/json");
 $("bimp").onchange=async()=>{try{const d=JSON.parse(await $("bimp").files[0].text());if(!d.days||!d.maxes)throw 0;merge(d);save();render();say("Backup restored.")}catch(e){say("This file is not a valid backup.")}$("bimp").value=""};
@@ -305,6 +303,8 @@ $("signout").onclick=async()=>{await sb.auth.signOut({scope:"local"});account(nu
 $("sync").onclick=sync;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()})}
 else account(null);
+for(const k of ["wunit","dfmt","tfmt"]){$(k).value=prefs[k]||$(k).value;$(k).onchange=()=>{setPref(k,$(k).value);render()}}
+const hello=()=>$("pname").value=prefs.name||"";hello();$("pname").onchange=()=>setPref("name",val("pname"));
 render();
 </script>
 </body>
