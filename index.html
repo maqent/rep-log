@@ -74,7 +74,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <label for="ldate">Date</label><input id="ldate" type="date"><label for="assist">Assistance weight, kg</label><input id="assist" type="number" min="0" step="0.5"><label for="equip">Equipment (optional, type your own)</label><input id="equip" type="text" list="eqs"><datalist id="eqs"><option value="Bodyweight"><option value="Weighted Vest"><option value="Dip Belt"><option value="Resistance Band"><option value="Pull-up Bar"><option value="Parallettes"></datalist><label for="note">Notes (optional)</label><input id="note" type="text" ><p><button id="draft">+ Add set</button> <button id="cancel">Cancel</button></p><div id="drafts"></div><p><button id="last" hidden></button></p><button class="pri" id="add" disabled>Log set</button><p id="rest"></p>
 <h2 id="dayh">Sets on this date</h2><div id="today"></div>
 </section>
-<section id="history"><p><button id="csv">Download CSV</button></p><div class="stats" id="hstats"></div><label for="fcat">Category</label><select id="fcat"></select><label for="fex">Exercise</label><select id="fex"></select><label for="feq">Equipment</label><select id="feq"></select><label for="from">From</label><input id="from" type="date" ><label for="to">To</label><input id="to" type="date" ><p><button id="freset">Reset filters</button></p><div id="hist"></div></section>
+<section id="history"><p><button id="csv">Download CSV</button></p><p>CSV: raw log in one table. XLSX: full report on separate sheets.</p><label for="period">Report period</label><select id="period"><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option><option value="91">Last 3 Months</option><option value="182">Last 6 Months</option><option value="365">Last Year</option><option value="all" selected>All Time</option><option value="custom">Custom Date Range</option></select><label for="xfrom">Custom from</label><input id="xfrom" type="date"><label for="xto">Custom to</label><input id="xto" type="date"><p><button class="pri" id="xlsx">Download Full Report (XLSX)</button></p><div class="stats" id="hstats"></div><label for="fcat">Category</label><select id="fcat"></select><label for="fex">Exercise</label><select id="fex"></select><label for="feq">Equipment</label><select id="feq"></select><label for="from">From</label><input id="from" type="date" ><label for="to">To</label><input id="to" type="date" ><p><button id="freset">Reset filters</button></p><div id="hist"></div></section>
 <section id="max">
 <div class="step"><input id="mval" type="number" min="1" inputmode="numeric" placeholder="Max" aria-label="Max value"><input id="mdate" type="date" aria-label="Date"></div>
 <button class="pri" id="msave" disabled>Save max</button>
@@ -85,7 +85,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <label for="wdate">Date</label><input id="wdate" type="date"><label for="wval">Weight</label><input id="wval" type="number" min="1" step="0.1" inputmode="decimal"><label for="wnote">Notes (optional)</label><input id="wnote"><p><button class="pri" id="wsave">Save weight</button></p><div id="wlist"></div></section>
 <section id="wake"><h2>Wake-up</h2><div class="stats" id="ustats"></div>
 <label for="target">Target wake-up time</label><input id="target" type="time"><label for="udate">Date</label><input id="udate" type="date"><label for="utime">Actual wake-up time</label><input id="utime" type="time"><label for="unote">Notes (optional)</label><input id="unote"><p><button class="pri" id="usave">Save wake-up</button></p><div id="ulist"></div></section>
-<section id="reading"><h2>Reading</h2><div class="stats" id="rstats"></div><h2>Add or update a book</h2><label for="btitle">Book title</label><input id="btitle" type="text" ><label for="bauthor">Author (optional)</label><input id="bauthor" type="text" ><label for="btotal">Total pages</label><input id="btotal" type="number" min="1"><p><button id="bsave">Save book</button></p><h2>Reading session</h2><label for="rbook">Book</label><select id="rbook"></select><label for="rdate">Date</label><input id="rdate" type="date" ><label for="rpages">Pages read</label><input id="rpages" type="number" min="0"><label for="rmin">Reading time, minutes</label><input id="rmin" type="number" min="0"><label for="rnote">Notes (optional)</label><input id="rnote" type="text" ><p><button class="pri" id="rsave">Save reading session</button></p><h2>Books</h2><div id="books"></div><h2>Sessions</h2><div id="rlist"></div></section>
+<section id="reading"><h2>Reading</h2><div class="stats" id="rstats"></div><h2>Add or update a book</h2><label for="btitle">Book title</label><input id="btitle" type="text" ><label for="bauthor">Author (optional)</label><input id="bauthor" type="text" ><label for="btotal">Total pages</label><input id="btotal" type="number" min="1"><label for="bstart">Initial page</label><input id="bstart" type="number" min="0" value="0"><p><button id="bsave">Save book</button></p><h2>Reading session</h2><label for="rbook">Book</label><select id="rbook"></select><label for="rdate">Date</label><input id="rdate" type="date" ><p id="rinfo"></p><label for="rpages">Current page</label><input id="rpages" type="number" min="0"><label for="rmin">Reading time, minutes</label><input id="rmin" type="number" min="0"><label for="rnote">Notes (optional)</label><input id="rnote" type="text" ><p><button class="pri" id="rsave">Save reading session</button></p><h2>Books</h2><div id="books"></div><h2>Sessions</h2><div id="rlist"></div></section>
 <section id="profile"><label for="pname">Name</label><input id="pname" type="text" ><h2>Reports</h2><div class="stats" id="stats"></div><h2>Last 30 days by exercise</h2><div id="by"></div><h2>Account</h2><p id="acct"></p><div id="login" hidden><input id="email" type="email" placeholder="Email" autocomplete="username" aria-label="Email"><p><input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"></p><button class="pri" id="signin">Sign in</button></div><p><button id="sync" hidden>Sync now</button> <button id="signout" hidden>Sign out</button></p></section>
 <section id="settings"><h2>Exercises</h2><label for="cat">Category</label><select id="cat"></select>
 <label for="ename">New name</label><input id="ename" placeholder="Type a name, then choose an action"><div class="chips"><button id="cadd">Add category</button><button id="cren">Rename category</button><button id="cup">Move category up</button><button id="coff"></button><button id="xadd">Add exercise</button></div><div id="exl"></div><label for="wunit">Body weight unit</label><select id="wunit"><option value="kg">kg</option><option value="lb">lb</option></select><label for="dfmt">Date format</label><select id="dfmt"><option value="iso">YYYY-MM-DD</option><option value="dmy">DD.MM.YYYY</option><option value="mdy">MM/DD/YYYY</option></select><label for="tfmt">Time format</label><select id="tfmt"><option value="24">24h</option><option value="12">12h</option></select><h2>Backup</h2><p><button id="bexp">Download backup</button></p><label for="bimp">Restore from backup</label><input id="bimp" type="file" accept=".json"><h2>My equipment</h2><p>Floor exercises are always shown. Search finds everything.</p><div class="chips" id="eq"></div><h2>Settings</h2><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="dreps">Default reps</label><input id="dreps" type="number" min="1" inputmode="numeric" value="10"><h2>About us</h2><p>Rep Log is a simple calisthenics diary: log your sets, track your records and keep your streak going.</p></section>
@@ -95,6 +95,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <div id="shade" hidden></div>
 <nav hidden><button data-t="profile">Profile</button><button data-t="log">Log / Max Rep</button><button data-t="history">History</button><button data-t="weight">Weight</button><button data-t="reading">Reading</button><button data-t="wake">Wake-up</button><button data-t="settings">Settings</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // Paste your Supabase project URL and publishable (anon) key between the quotes
 const SUPABASE_URL="https://ayscvujmchxhxowsrvcr.supabase.co";
@@ -231,27 +232,41 @@ const mins=u.map(x=>+x.v.slice(0,2)*60+ +x.v.slice(3)),av=Math.round(mins.reduce
 cards("ustats",[["Target",clock(goal)],["Last",clock(u[0]?.v??"–")],["Average",u.length?String(Math.floor(av/60)).padStart(2,"0")+":"+String(av%60).padStart(2,"0"):"–"],["Current streak",prev>=ago(1)?run:0],["Best streak",best]]);
 $("target").value=goal;
 fill("ulist",u,x=>`${x.v<=goal?"✓":"✗"} ${clock(x.v)}`,x=>day(x.date)+(x.note?" · "+x.note:""),"No wake-up records yet. Log your first wake-up.");
-const books=list2("b"),rs=list2("r"),title=i=>books.find(b=>b.id===i)?.title||"Deleted book",dates=new Set(rs.map(x=>x.date));
+const books=list2("b"),rs=reading().sort((a,b)=>b.date.localeCompare(a.date)||made(b)-made(a)),title=i=>books.find(b=>b.id===i)?.title||"Deleted book",dates=new Set(rs.map(x=>x.date));
 let n=dates.has(ago(0))?0:1,streak=0;while(dates.has(ago(n))){streak++;n++}
 const sum=(a,k)=>a.reduce((t,x)=>t+(x[k]||0),0);
 cards("rstats",[["Total books",books.length],["Pages read",sum(rs,"v")],["Minutes",sum(rs,"min")],["Current streak",streak]]);
-options("rbook",books.map(b=>[b.id,b.title]));
-fill("books",books,b=>b.title,b=>{const r=sum(rs.filter(x=>x.book===b.id),"v");return(b.author?b.author+" · ":"")+(b.total?`${r} / ${b.total} pages · ${Math.min(100,r/b.total*100).toFixed(1)}%`:r+" pages")},"No books yet. Add your first book.");
-fill("rlist",rs,x=>title(x.book),x=>`${day(x.date)} · ${x.v} pages · ${x.min} min${x.note?" · "+x.note:""}`,"No reading sessions yet. Start tracking your progress.");
+options("rbook",books.map(b=>[b.id,b.title]));$("rbook").options[0].text="Choose a book";preview();
+fill("books",books,b=>b.title,b=>{const r=chain(b.id).at(-1)?.end??b.start??0;return(b.author?b.author+" · ":"")+(b.total?`${r} / ${b.total} pages · ${Math.min(100,r/b.total*100).toFixed(1)}%`:"Page "+r)},"No books yet. Add your first book.");
+fill("rlist",rs,x=>title(x.book),x=>`${day(x.date)} · p. ${x.start} → ${x.end} · ${x.v} pages · ${x.min} min${x.note?" · "+x.note:""}`,"No reading sessions yet. Start tracking your progress.");
 }
 const editId={};
+const made=x=>x.c??x.at;
+function chain(id){let prev=items[id]?.start||0;return list2("r").filter(x=>x.book===id).sort((a,b)=>a.date.localeCompare(b.date)||made(a)-made(b)).map(x=>{const start=prev,end=x.end??start+(x.v||0);prev=end;return{...x,start,end,v:Math.max(0,end-start)}})}
+const reading=()=>[...new Set(list2("r").map(x=>x.book))].flatMap(chain);
+function around(){const b=$("rbook").value,d=$("rdate").value,old=items[editId.r],c=old?made(old):Date.now(),a=chain(b).filter(x=>x.id!==editId.r),i=a.findIndex(x=>x.date>d||(x.date===d&&made(x)>c)),n=i<0?a.length:i;return{b,d,c,prev:a[n-1]?.end??items[b]?.start??0,next:a[n]?.end}}
+function preview(){const{b,prev}=around(),v=$("rpages").value;$("rinfo").textContent=!b?"":`Last saved page: ${prev}`+(v===""?"":+v<prev?" · Warning: the current page is lower than the previous one.":` · Pages read this session: ${v-prev}`)}
+for(const i of ["rbook","rdate","rpages"])$(i).oninput=preview;
 const put1=(type,data)=>{const id=editId[type]||uid();items[id]={...data,id,type,at:Date.now()};delete editId[type];save();render();say("Saved.")};
 const val=i=>$(i).value.trim(),set=o=>{for(const k in o)$(k).value=o[k]??""};
 function load(x){editId[x.type]=x.id;const f=prefs.wunit==="lb"?2.20462:1;
 if(x.type==="w")set({wdate:x.date,wval:x.v,wnote:x.note});
 if(x.type==="u")set({udate:x.date,utime:items[x.id].v,unote:x.note});
-if(x.type==="b")set({btitle:x.title,bauthor:x.author,btotal:x.total});
-if(x.type==="r")set({rbook:x.book,rdate:x.date,rpages:x.v,rmin:x.min,rnote:x.note});
+if(x.type==="b")set({btitle:x.title,bauthor:x.author,btotal:x.total,bstart:x.start||0});
+if(x.type==="r")set({rbook:x.book,rdate:x.date,rpages:x.end,rmin:x.min,rnote:x.note});
 say("Change the fields in the form, then press Save.")}
 $("wsave").onclick=()=>{const v=+val("wval"),d=val("wdate");if(!(v>0)||!d)return say("Enter a date and weight.");put1("w",{date:d,v:prefs.wunit==="lb"?v/2.20462:v,note:val("wnote")});set({wval:"",wnote:""})};
 $("usave").onclick=()=>{const v=val("utime"),d=val("udate");if(!v||!d)return say("Enter a date and time.");for(const x of list2("u"))if(x.date===d&&x.id!==editId.u)drop(x.id);put1("u",{date:d,v,note:val("unote")});set({unote:""})};
-$("bsave").onclick=()=>{const t=val("btitle");if(!t)return say("Enter a book title.");put1("b",{date:"",title:t,author:val("bauthor"),total:+val("btotal")||0});set({btitle:"",bauthor:"",btotal:""})};
-$("rsave").onclick=()=>{const book=val("rbook"),d=val("rdate"),v=+val("rpages")||0,min=+val("rmin")||0;if(!book||!d||v<0||min<0||!(v||min))return say("Choose a book and enter pages or minutes.");put1("r",{book,date:d,v,min,note:val("rnote")});set({rpages:"",rmin:"",rnote:""})};
+$("bsave").onclick=()=>{const t=val("btitle"),start=+val("bstart")||0,total=+val("btotal")||0,first=editId.b&&chain(editId.b)[0];
+if(!t)return say("Enter a book title.");if(start<0||(total&&start>total)||(first&&start>first.end))return say("Initial page cannot be negative, above total pages or above the first session's page.");
+put1("b",{date:"",title:t,author:val("bauthor"),total,start});set({btitle:"",bauthor:"",btotal:"",bstart:0})};
+$("rsave").onclick=()=>{const{b,d,c,prev,next}=around(),raw=val("rpages"),end=+raw,min=+val("rmin")||0,total=items[b]?.total;
+if(!b||!d||raw===""||min<0)return say("Choose a book and enter the current page.");
+if(end<prev)return say(`Warning: page ${end} is lower than the previously saved page ${prev}.`);
+if(next!==undefined&&end>next)return say(`A later session ends on page ${next}. Enter ${next} or less.`);
+if(total&&end>total)return say(`This book has only ${total} pages.`);
+for(const x of chain(b))if(items[x.id].end===undefined)items[x.id]={...items[x.id],end:x.end,c:made(x),at:Date.now()};
+put1("r",{book:b,date:d,c,end,v:end-prev,min,note:val("rnote")});set({rpages:"",rmin:"",rnote:""});preview()};
 $("rdate").value=ago(0);
 const download=(name,text,type)=>{const a=el("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()};
 $("bexp").onclick=()=>download("rep-log-backup.json",JSON.stringify({days,maxes,gone,items}),"application/json");
@@ -287,7 +302,7 @@ function local(){$("acct").textContent="Not signed in. Data stays in this browse
 $("csv").onclick=()=>{const q=v=>'"'+String(v).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';
 const out=["date,exercise,value,unit,type,weight_kg,category,notes,assist_kg,equipment"];const cat=catOf;for(const k of Object.keys(days).sort())for(const s of days[k].sets)out.push([k,q(label(s.ex)),s.n,unit(s.ex),"set",s.w||0,q(cat(s.ex)),q(s.note||""),s.a||0,q(s.eq||"")].join());
 for(const x of Object.values(maxes))for(const h of x.history)out.push([h.date,q(label(x.ex)),h.v,unit(x.ex),"max",h.w||0,q(cat(x.ex))].join());
-for(const x of Object.values(items)){const t={w:["kg","weight"],u:["time","wake-up"],r:["pages","reading"]}[x.type];if(t)out.push([x.date,x.type==="r"?q(items[x.book]?.title||""):"",x.v,...t,"","",q([x.note,x.min?x.min+" min":""].filter(Boolean).join("; "))].join())}
+const pg=new Map(reading().map(x=>[x.id,x.v]));for(const x of Object.values(items)){const t={w:["kg","weight"],u:["time","wake-up"],r:["pages","reading"]}[x.type];if(t)out.push([x.date,x.type==="r"?q(items[x.book]?.title||""):"",pg.get(x.id)??x.v,...t,"","",q([x.note,x.min?x.min+" min":""].filter(Boolean).join("; "))].join())}
 const a=el("a");a.href=URL.createObjectURL(new Blob([out.join("\n")],{type:"text/csv"}));a.download="rep-log.csv";a.click()};
 setInterval(()=>{if(restAt){const t=Math.floor((Date.now()-restAt)/1000);$("rest").textContent=t>600?"":`Rest ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}},1000);
 function account(u){user=u;const on=!!u;
@@ -305,6 +320,36 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()})}
 else account(null);
 for(const k of ["wunit","dfmt","tfmt"]){$(k).value=prefs[k]||$(k).value;$(k).onchange=()=>{setPref(k,$(k).value);render()}}
 const hello=()=>$("pname").value=prefs.name||"";hello();$("pname").onchange=()=>setPref("name",val("pname"));
+const SHEETS={Summary:["Metric|text||Name of the statistic","Value|number or text|see Unit|Calculated for the selected period","Unit|text||"],
+Workouts:["Workout ID|text||One workout per training date","Date|date|YYYY-MM-DD|","Categories|text||","Exercises|text||","Sets|number||Count of sets","Reps|number|reps|Timed holds excluded"],
+"Workout Sets":["Set ID|text||Unique","Workout ID|text||Links to Workouts","Date|date|YYYY-MM-DD|","Category|text||","Exercise|text||","Set Number|number||Order within exercise and date","Reps|number|reps|Empty for timed holds","Hold Time|number|seconds|Timed holds only","Added Weight|number|kg|","Assistance Weight|number|kg|","Equipment|text||","Notes|text||"],
+"Personal Records":["Exercise|text||","Category|text||","Best Result|number|Result Unit|Best per exercise and load up to period end","Result Unit|text||","Added Weight|number|kg|","Assistance Weight|number|kg|","Record Date|date|YYYY-MM-DD|","Set In Period|text|Yes/No|","Source|text||Manual or Log"],
+Weight:["Entry ID|text||","Date|date|YYYY-MM-DD|","Weight|number|Unit|","Unit|text|kg/lb|","Notes|text||"],
+Reading:["Session ID|text||","Book ID|text||","Book Title|text||","Date|date|YYYY-MM-DD|","Starting Page|number||End page of previous session or initial page","Ending Page|number||","Pages Read|number|pages|Ending minus starting","Reading Time|number|minutes|Optional","Notes|text||"],
+"Wake-up":["Entry ID|text||","Date|date|YYYY-MM-DD|","Target Time|text|HH:MM|Current target","Actual Time|text|HH:MM|","Difference|number|minutes|Actual minus target","On Time|text|Yes/No|Difference of 0 or less","Notes|text||"]};
+function report(from,to){const inP=d=>d>=from&&d<=to,byDate=(a,b)=>a.date.localeCompare(b.date),hold=k=>unit(k)!=="reps",data={};
+const dk=Object.keys(days).filter(k=>inP(k)&&days[k].sets.length).sort(),sets=[];
+data.Workouts=dk.map(k=>{const a=days[k].sets,n={};for(const x of a){n[x.ex]=(n[x.ex]||0)+1;sets.push([x.id,"W-"+k,k,catOf(x.ex),label(x.ex),n[x.ex],hold(x.ex)?null:x.n,hold(x.ex)?x.n:null,x.a?0:x.w||0,x.a||0,x.eq||"",x.note||""])}
+return["W-"+k,k,[...new Set(a.map(x=>catOf(x.ex)))].join(", "),[...new Set(a.map(x=>label(x.ex)))].join(", "),a.length,a.reduce((t,x)=>t+(hold(x.ex)?0:x.n),0)]});
+data["Workout Sets"]=sets;
+const rec={},put=(ex,v,w,date,src)=>{if(date>to)return;const k=ex+"|"+w,o=rec[k];if(!o||v>o.v||(v===o.v&&date<o.date))rec[k]={ex,v,w,date,src}};
+for(const x of Object.values(maxes))for(const h of x.history)if(!gone[h.id])put(x.ex,h.v,h.w||0,h.date,"Manual");
+for(const[k,d]of Object.entries(days))for(const x of d.sets)put(x.ex,x.n,x.a?-x.a:x.w||0,k,"Log");
+const recs=Object.values(rec);data["Personal Records"]=recs.map(r=>[label(r.ex),catOf(r.ex),r.v,unit(r.ex),Math.max(r.w,0),Math.max(-r.w,0),r.date,inP(r.date)?"Yes":"No",r.src]);
+const lb=prefs.wunit==="lb",conv=v=>+(v*(lb?2.20462:1)).toFixed(1),allW=list2("w").sort((a,b)=>byDate(a,b)||a.at-b.at),w=allW.filter(x=>inP(x.date)),base=allW.filter(x=>x.date<from).at(-1)||w[0],cur=w.at(-1);
+data.Weight=w.map(x=>[x.id,x.date,conv(x.v),lb?"lb":"kg",x.note||""]);
+const rs=reading().filter(x=>inP(x.date)).sort(byDate);
+data.Reading=rs.map(x=>[x.id,x.book,items[x.book]?.title||"Deleted book",x.date,x.start,x.end,x.v,x.min||null,x.note||""]);
+const goal=prefs.target||"07:00",mins=t=>+t.slice(0,2)*60+ +t.slice(3),u=list2("u").filter(x=>inP(x.date)).sort(byDate),av=u.length&&Math.round(u.reduce((t,x)=>t+mins(x.v),0)/u.length),pad=n=>String(n).padStart(2,"0");
+data["Wake-up"]=u.map(x=>[x.id,x.date,goal,x.v,mins(x.v)-mins(goal),x.v<=goal?"Yes":"No",x.note||""]);
+const tot=(a,i)=>a.reduce((t,r)=>t+(r[i]||0),0);
+data.Summary=[["Period start",from==="0000"?"All time":from,""],["Period end",to==="9999"?"Latest":to,""],["Total Workouts",dk.length,"days"],["Total Sets",sets.length,"sets"],["Total Reps",tot(sets,6),"reps"],["Personal Records",recs.filter(r=>inP(r.date)).length,"records"],["Current Weight",cur?conv(cur.v):null,lb?"lb":"kg"],["Weight Change",cur?+(conv(cur.v)-conv(base.v)).toFixed(1):null,lb?"lb":"kg"],["Total Reading Pages",tot(data.Reading,6),"pages"],["Total Reading Time",tot(data.Reading,7),"minutes"],["Number of Books",new Set(rs.map(x=>x.book)).size,"books read in period"],["Average Wake-up Time",u.length?pad(Math.floor(av/60))+":"+pad(av%60):null,"HH:MM"],["Wake-up Consistency",u.length?Math.round(u.filter(x=>x.v<=goal).length/u.length*100):null,"% of recorded days on time"]];
+const wb=XLSX.utils.book_new(),dict=[["Sheet","Column","Data type","Unit","Rule"]],add=(n,rows,head)=>{const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws["!cols"]=head.map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,ws,n)};
+for(const[n,cols]of Object.entries(SHEETS)){const c=cols.map(x=>x.split("|"));dict.push(...c.map(x=>[n,...x]));add(n,data[n],c.map(x=>x[0]))}
+add("Data Dictionary",dict.slice(1),dict[0]);return wb}
+$("xlsx").onclick=()=>{if(!window.XLSX)return say("The XLSX library did not load. Check your connection and reload.");const p=$("period").value;let from="0000",to="9999";
+if(p==="custom"){from=$("xfrom").value;to=$("xto").value;if(!from||!to||from>to)return say("Choose a valid custom date range.")}else if(p!=="all"){from=ago(+p-1);to=ago(0)}
+XLSX.writeFile(report(from,to),`progress-report-${ago(0)}.xlsx`)};
 render();
 </script>
 </body>
