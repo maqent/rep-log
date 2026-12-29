@@ -56,6 +56,8 @@ nav button{flex:none;align-items:flex-start;padding:0 1.25rem;font-size:1rem;min
 header{display:flex;gap:.75rem;align-items:center}main{padding-bottom:2rem}
 #shade{position:fixed;inset:0;background:#0007;z-index:4}#chart svg{width:100%;background:var(--card);border-radius:12px}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(22rem,92vw)}.row div{flex:1}
+#exp .sum{font-size:2rem;margin:.25rem 0}#exp .month{display:flex;align-items:center;gap:.5rem}#emon{flex:1;text-align:center;font-weight:600}#exp .row small{overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:12px;z-index:6;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -74,6 +76,14 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <label for="ldate">Date</label><input id="ldate" type="date"><label for="assist">Assistance weight, kg</label><input id="assist" type="number" min="0" step="0.5"><label for="equip">Equipment (optional, type your own)</label><input id="equip" type="text" list="eqs"><datalist id="eqs"><option value="Bodyweight"><option value="Weighted Vest"><option value="Dip Belt"><option value="Resistance Band"><option value="Pull-up Bar"><option value="Parallettes"></datalist><label for="note">Notes (optional)</label><input id="note" type="text" ><p><button id="draft">+ Add set</button> <button id="cancel">Cancel</button></p><div id="drafts"></div><p><button id="last" hidden></button></p><button class="pri" id="add" disabled>Log set</button><p id="rest"></p>
 <h2 id="dayh">Sets on this date</h2><div id="today"></div>
 </section>
+<section id="exp" lang="ru"><h2>Расходы</h2><form id="eform" novalidate>
+<label for="xamount">Сумма, ₸</label><input id="xamount" type="number" inputmode="decimal" min="0" step="any">
+<label for="xcat">Статья расхода</label><select id="xcat"></select>
+<label for="xdate">Дата</label><input id="xdate" type="date">
+<label for="xnote">Комментарий (необязательно)</label><input id="xnote" type="text">
+<p id="xerr" role="alert"></p><button class="pri" id="xsave">Сохранить расход</button><p><button type="button" id="xcancel" hidden>Отменить изменение</button></p></form>
+<h2>История</h2><div class="month"><button id="eprev" aria-label="Предыдущий месяц">‹</button><div id="emon" aria-live="polite"></div><button id="enext" aria-label="Следующий месяц">›</button></div>
+<div class="big sum" id="esum"></div><p><button id="ecsv">Скачать CSV</button></p><div id="elist"></div></section>
 <section id="history"><p><button id="csv">Download CSV</button></p><p>CSV: raw log in one table. XLSX: full report on separate sheets.</p><label for="period">Report period</label><select id="period"><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option><option value="91">Last 3 Months</option><option value="182">Last 6 Months</option><option value="365">Last Year</option><option value="all" selected>All Time</option><option value="custom">Custom Date Range</option></select><label for="xfrom">Custom from</label><input id="xfrom" type="date"><label for="xto">Custom to</label><input id="xto" type="date"><p><button class="pri" id="xlsx">Download Full Report (XLSX)</button></p><div class="stats" id="hstats"></div><label for="fcat">Category</label><select id="fcat"></select><label for="fex">Exercise</label><select id="fex"></select><label for="feq">Equipment</label><select id="feq"></select><label for="from">From</label><input id="from" type="date" ><label for="to">To</label><input id="to" type="date" ><p><button id="freset">Reset filters</button></p><div id="hist"></div></section>
 <section id="max">
 <div class="step"><input id="mval" type="number" min="1" inputmode="numeric" placeholder="Max" aria-label="Max value"><input id="mdate" type="date" aria-label="Date"></div>
@@ -93,7 +103,8 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 </main>
 <dialog id="dlg"><h2>Edit set</h2><label for="eex">Exercise</label><select id="eex"></select><label for="edate">Date</label><input id="edate" type="date"><label for="en">Reps or seconds</label><input id="en" type="number" min="1"><label for="enote">Notes</label><input id="enote" type="text" ><label for="ea">Assistance weight, kg</label><input id="ea" type="number" min="0" step="0.5"><label for="ew">Added weight, kg</label><input id="ew" type="number" min="0" step="0.5"><p><button class="pri" id="esave">Save changes</button></p><button id="ecancel">Cancel</button></dialog>
 <div id="shade" hidden></div>
-<nav hidden><button data-t="profile">Profile</button><button data-t="log">Log / Max Rep</button><button data-t="history">History</button><button data-t="weight">Weight</button><button data-t="reading">Reading</button><button data-t="wake">Wake-up</button><button data-t="settings">Settings</button></nav>
+<div id="toast" role="status" lang="ru" hidden></div>
+<nav hidden><button data-t="profile">Profile</button><button data-t="log">Log / Max Rep</button><button data-t="history">History</button><button data-t="exp">Расходы</button><button data-t="weight">Weight</button><button data-t="reading">Reading</button><button data-t="wake">Wake-up</button><button data-t="settings">Settings</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -187,10 +198,10 @@ function streaks(){const have=Object.keys(days).filter(k=>days[k].sets.length).s
 let best=0,run=0,prev="";for(const k of have){const d=new Date(k+"T12:00");d.setDate(d.getDate()-1);run=key(d)===prev?run+1:1;best=Math.max(best,run);prev=k}
 return {cur:prev===ago(0)||prev===ago(1)?run:0,best,total:have.length}}
 function render(){
-list();
+list();expenses();
 $("eq").replaceChildren(...Object.entries(EQUIP).map(([k,v])=>chip(v,myEq().includes(k),()=>{const e=myEq();setPref("eq",e.includes(k)?e.filter(x=>x!==k):[...e,k]);render()})));
 document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===(tab==="max"?"log":tab)));
-for(const t of ["log","history","max","profile","settings","weight","wake","reading"])$(t).hidden=t!==tab;
+for(const t of ["log","history","max","profile","settings","weight","wake","reading","exp"])$(t).hidden=t!==tab;
 $("mode").hidden=tab!=="log"&&tab!=="max";document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===tab));
 $("pick").hidden=tab!=="log"&&tab!=="max";
 $("add").disabled=$("msave").disabled=!ready;
@@ -275,7 +286,7 @@ $("target").onchange=()=>{setPref("target",$("target").value);render()};
 const num=i=>{const v=Math.floor(Number($(i).value));return v>0?v:0};
 const menu=o=>{document.querySelector("nav").hidden=$("shade").hidden=!o;$("burger").setAttribute("aria-expanded",o)};
 $("burger").onclick=()=>menu(document.querySelector("nav").hidden);$("shade").onclick=()=>menu(false);
-document.querySelectorAll("nav button,#mode button").forEach(b=>b.onclick=()=>{tab=b.dataset.t||b.dataset.m;$("msg").textContent="";menu(false);render()});
+document.querySelectorAll("nav button,#mode button").forEach(b=>b.onclick=()=>{tab=b.dataset.t||b.dataset.m;if(tab==="exp"&&!eid&&!$("xamount").value){$("xdate").value=ago(0);emonth=ago(0).slice(0,7)}$("msg").textContent="";menu(false);render()});
 $("q").oninput=list;
 $("minus").onclick=()=>$("num").value=Math.max(1,num("num")-1);
 $("plus").onclick=()=>$("num").value=num("num")+1;
@@ -304,6 +315,31 @@ const out=["date,exercise,value,unit,type,weight_kg,category,notes,assist_kg,equ
 for(const x of Object.values(maxes))for(const h of x.history)out.push([h.date,q(label(x.ex)),h.v,unit(x.ex),"max",h.w||0,q(cat(x.ex))].join());
 const pg=new Map(reading().map(x=>[x.id,x.v]));for(const x of Object.values(items)){const t={w:["kg","weight"],u:["time","wake-up"],r:["pages","reading"]}[x.type];if(t)out.push([x.date,x.type==="r"?q(items[x.book]?.title||""):"",pg.get(x.id)??x.v,...t,"","",q([x.note,x.min?x.min+" min":""].filter(Boolean).join("; "))].join())}
 const a=el("a");a.href=URL.createObjectURL(new Blob([out.join("\n")],{type:"text/csv"}));a.download="rep-log.csv";a.click()};
+const ECATS=["Карманные деньги брату","Еда и снеки на работе","Домашний интернет (Wi-Fi)","Фастфуд / еда вне дома","Мобильная связь","Покупки на Pinduoduo","Бензин","Мойка автомобиля","Продукты домой","Автобус","Такси","Парковка","Стики","Компьютерный клуб (CS)","Подписки","Другое"];
+let emonth=ago(0).slice(0,7),eid=null,toastT;
+const tg=v=>v.toLocaleString("ru-RU",{maximumFractionDigits:2})+" ₸";
+const inMonth=()=>list2("e").filter(x=>x.date.startsWith(emonth)).sort((a,b)=>b.date.localeCompare(a.date)||b.c-a.c);
+function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,2500)}
+function eclear(){eid=null;$("xamount").value=$("xcat").value=$("xnote").value="";$("xerr").textContent="";$("xdate").value=ago(0);$("xsave").textContent="Сохранить расход";$("xcancel").hidden=true}
+function eedit(x){eid=x.id;$("xamount").value=x.v;$("xcat").value=x.cat;$("xdate").value=x.date;$("xnote").value=x.note;$("xerr").textContent="";$("xsave").textContent="Сохранить изменения";$("xcancel").hidden=false;$("eform").scrollIntoView()}
+function expenses(){const a=inMonth(),[y,m]=emonth.split("-");
+$("emon").textContent=new Date(y,m-1,1).toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+$("esum").textContent=tg(a.reduce((t,x)=>t+Math.round(x.v*100),0)/100);$("ecsv").disabled=!a.length;
+$("elist").replaceChildren(...a.map(x=>{const r=el("div",null,"row"),t=el("div",x.cat+" · "+tg(x.v));t.append(el("small",day(x.date)+(x.note?" · "+x.note:"")));
+const ed=el("button","✎"),del=el("button","✕");ed.setAttribute("aria-label","Изменить");del.setAttribute("aria-label","Удалить");ed.onclick=()=>eedit(x);
+del.onclick=()=>{if(!confirm(`Удалить расход: ${x.cat}, ${tg(x.v)}?`))return;if(eid===x.id)eclear();drop(x.id);save();render();toast("Расход удалён")};r.append(t,ed,del);return r}));
+if(!a.length)$("elist").append(el("p","За этот месяц расходов нет."))}
+$("xcat").replaceChildren(new Option("Выберите статью",""),...ECATS.map(c=>new Option(c)));
+$("eform").onsubmit=e=>{e.preventDefault();const v=Math.round(+$("xamount").value*100)/100,cat=$("xcat").value,date=$("xdate").value;
+if(!(v>0)||!isFinite(v))return $("xerr").textContent="Введите сумму больше нуля.";if(!cat)return $("xerr").textContent="Выберите статью расхода.";if(!date)return $("xerr").textContent="Укажите дату.";
+const id=eid||uid(),now=Date.now();items[id]={id,type:"e",date,v,cat,note:$("xnote").value.trim(),c:items[id]?.c||now,at:now};emonth=date.slice(0,7);eclear();save();render();toast("Расход сохранён")};
+$("xcancel").onclick=eclear;
+const shift=n=>{const[y,m]=emonth.split("-");emonth=key(new Date(y,m-1+n,1)).slice(0,7);expenses()};
+$("eprev").onclick=()=>shift(-1);$("enext").onclick=()=>shift(1);
+$("ecsv").onclick=()=>{const q=v=>{const t=String(v).replace(/^([=+\-@])/,"'$1");return/[;,"\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+const out=["Дата;Сумма, тг;Статья расхода;Комментарий",...inMonth().reverse().map(x=>[x.date,String(x.v).replace(".",","),q(x.cat),q(x.note)].join(";"))];
+download(`expenses_${emonth}.csv`,"\uFEFF"+out.join("\r\n"),"text/csv;charset=utf-8")};
+eclear();
 setInterval(()=>{if(restAt){const t=Math.floor((Date.now()-restAt)/1000);$("rest").textContent=t>600?"":`Rest ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}},1000);
 function account(u){user=u;const on=!!u;
 $("login").hidden=!sb||on;$("signout").hidden=$("sync").hidden=!on;
