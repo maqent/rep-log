@@ -58,6 +58,9 @@ header{display:flex;gap:.75rem;align-items:center}main{padding-bottom:2rem}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(22rem,92vw)}.row div{flex:1}
 #exp .sum{font-size:2rem;margin:.25rem 0}#exp .month{display:flex;align-items:center;gap:.5rem}#emon{flex:1;text-align:center;font-weight:600}#exp .row small{overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:12px;z-index:6;white-space:nowrap}
+.dwrap{position:relative;display:flex;align-items:center;min-height:3rem;padding:.6rem .8rem;border:1px solid var(--line);background:var(--card);border-radius:12px}
+.dwrap:focus-within{outline:3px solid var(--acc);outline-offset:2px}.dwrap input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.row label{display:flex;flex:1;align-items:center;gap:.8rem;margin:0;min-height:3rem;cursor:pointer}.row input[type=checkbox]{width:1.6rem;height:1.6rem;min-height:0;flex:none;accent-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -84,6 +87,9 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <p id="xerr" role="alert"></p><button class="pri" id="xsave">Сохранить расход</button><p><button type="button" id="xcancel" hidden>Отменить изменение</button></p></form>
 <h2>История</h2><div class="month"><button id="eprev" aria-label="Предыдущий месяц">‹</button><div id="emon" aria-live="polite"></div><button id="enext" aria-label="Следующий месяц">›</button></div>
 <div class="big sum" id="esum"></div><p><button id="ecsv">Скачать CSV</button></p><div id="elist"></div></section>
+<section id="supp" lang="ru"><h2>Supplements</h2><p id="stoday"></p><label for="sdate">Дата отметок</label><input id="sdate" type="date"><div id="slist"></div>
+<p><button id="snew">+ Добавить добавку</button></p><form id="sform" novalidate hidden><label for="sname">Название</label><input id="sname" maxlength="80"><label for="sdose">Дозировка (необязательно)</label><input id="sdose" maxlength="40"><p id="serr" role="alert"></p><button class="pri">Сохранить</button><p class="chips"><button type="button" id="sarch">Архивировать</button><button type="button" id="scancel">Отмена</button></p></form>
+<div id="sarchived"></div><h2>История</h2><div id="shist"></div></section>
 <section id="history"><p><button id="csv">Download CSV</button></p><p>CSV: raw log in one table. XLSX: full report on separate sheets.</p><label for="period">Report period</label><select id="period"><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option><option value="91">Last 3 Months</option><option value="182">Last 6 Months</option><option value="365">Last Year</option><option value="all" selected>All Time</option><option value="custom">Custom Date Range</option></select><label for="xfrom">Custom from</label><input id="xfrom" type="date"><label for="xto">Custom to</label><input id="xto" type="date"><p><button class="pri" id="xlsx">Download Full Report (XLSX)</button></p><div class="stats" id="hstats"></div><label for="fcat">Category</label><select id="fcat"></select><label for="fex">Exercise</label><select id="fex"></select><label for="feq">Equipment</label><select id="feq"></select><label for="from">From</label><input id="from" type="date" ><label for="to">To</label><input id="to" type="date" ><p><button id="freset">Reset filters</button></p><div id="hist"></div></section>
 <section id="max">
 <div class="step"><input id="mval" type="number" min="1" inputmode="numeric" placeholder="Max" aria-label="Max value"><input id="mdate" type="date" aria-label="Date"></div>
@@ -94,17 +100,17 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <label for="range">Period</label><select id="range"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="91">3 months</option><option value="182">6 months</option><option value="365">1 year</option><option value="99999">All time</option></select><div id="chart"></div>
 <label for="wdate">Date</label><input id="wdate" type="date"><label for="wval">Weight</label><input id="wval" type="number" min="1" step="0.1" inputmode="decimal"><label for="wnote">Notes (optional)</label><input id="wnote"><p><button class="pri" id="wsave">Save weight</button></p><div id="wlist"></div></section>
 <section id="wake"><h2>Wake-up</h2><div class="stats" id="ustats"></div>
-<label for="target">Target wake-up time</label><input id="target" type="time"><label for="udate">Date</label><input id="udate" type="date"><label for="utime">Actual wake-up time</label><input id="utime" type="time"><label for="unote">Notes (optional)</label><input id="unote"><p><button class="pri" id="usave">Save wake-up</button></p><div id="ulist"></div></section>
+<label for="target">Target wake-up time</label><input id="target" class="hm" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><label for="udate">Date</label><input id="udate" type="date"><label for="utime">Actual wake-up time</label><input id="utime" class="hm" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><label for="unote">Notes (optional)</label><input id="unote"><p><button class="pri" id="usave">Save wake-up</button></p><div id="ulist"></div></section>
 <section id="reading"><h2>Reading</h2><div class="stats" id="rstats"></div><h2>Add or update a book</h2><label for="btitle">Book title</label><input id="btitle" type="text" ><label for="bauthor">Author (optional)</label><input id="bauthor" type="text" ><label for="btotal">Total pages</label><input id="btotal" type="number" min="1"><label for="bstart">Initial page</label><input id="bstart" type="number" min="0" value="0"><p><button id="bsave">Save book</button></p><h2>Reading session</h2><label for="rbook">Book</label><select id="rbook"></select><label for="rdate">Date</label><input id="rdate" type="date" ><p id="rinfo"></p><label for="rpages">Current page</label><input id="rpages" type="number" min="0"><label for="rmin">Reading time, minutes</label><input id="rmin" type="number" min="0"><label for="rnote">Notes (optional)</label><input id="rnote" type="text" ><p><button class="pri" id="rsave">Save reading session</button></p><h2>Books</h2><div id="books"></div><h2>Sessions</h2><div id="rlist"></div></section>
 <section id="profile"><label for="pname">Name</label><input id="pname" type="text" ><h2>Reports</h2><div class="stats" id="stats"></div><h2>Last 30 days by exercise</h2><div id="by"></div><h2>Account</h2><p id="acct"></p><div id="login" hidden><input id="email" type="email" placeholder="Email" autocomplete="username" aria-label="Email"><p><input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"></p><button class="pri" id="signin">Sign in</button></div><p><button id="sync" hidden>Sync now</button> <button id="signout" hidden>Sign out</button></p></section>
 <section id="settings"><h2>Exercises</h2><label for="cat">Category</label><select id="cat"></select>
-<label for="ename">New name</label><input id="ename" placeholder="Type a name, then choose an action"><div class="chips"><button id="cadd">Add category</button><button id="cren">Rename category</button><button id="cup">Move category up</button><button id="coff"></button><button id="xadd">Add exercise</button></div><div id="exl"></div><label for="wunit">Body weight unit</label><select id="wunit"><option value="kg">kg</option><option value="lb">lb</option></select><label for="dfmt">Date format</label><select id="dfmt"><option value="iso">YYYY-MM-DD</option><option value="dmy">DD.MM.YYYY</option><option value="mdy">MM/DD/YYYY</option></select><label for="tfmt">Time format</label><select id="tfmt"><option value="24">24h</option><option value="12">12h</option></select><h2>Backup</h2><p><button id="bexp">Download backup</button></p><label for="bimp">Restore from backup</label><input id="bimp" type="file" accept=".json"><h2>My equipment</h2><p>Floor exercises are always shown. Search finds everything.</p><div class="chips" id="eq"></div><h2>Settings</h2><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="dreps">Default reps</label><input id="dreps" type="number" min="1" inputmode="numeric" value="10"><h2>About us</h2><p>Rep Log is a simple calisthenics diary: log your sets, track your records and keep your streak going.</p></section>
+<label for="ename">New name</label><input id="ename" placeholder="Type a name, then choose an action"><div class="chips"><button id="cadd">Add category</button><button id="cren">Rename category</button><button id="cup">Move category up</button><button id="coff"></button><button id="xadd">Add exercise</button></div><div id="exl"></div><h2>Backup</h2><p><button id="bexp">Download backup</button></p><label for="bimp">Restore from backup</label><input id="bimp" type="file" accept=".json"><h2>My equipment</h2><p>Floor exercises are always shown. Search finds everything.</p><div class="chips" id="eq"></div><h2>Settings</h2><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="dreps">Default reps</label><input id="dreps" type="number" min="1" inputmode="numeric" value="10"><h2>About us</h2><p>Rep Log is a simple calisthenics diary: log your sets, track your records and keep your streak going.</p></section>
 
 </main>
 <dialog id="dlg"><h2>Edit set</h2><label for="eex">Exercise</label><select id="eex"></select><label for="edate">Date</label><input id="edate" type="date"><label for="en">Reps or seconds</label><input id="en" type="number" min="1"><label for="enote">Notes</label><input id="enote" type="text" ><label for="ea">Assistance weight, kg</label><input id="ea" type="number" min="0" step="0.5"><label for="ew">Added weight, kg</label><input id="ew" type="number" min="0" step="0.5"><p><button class="pri" id="esave">Save changes</button></p><button id="ecancel">Cancel</button></dialog>
 <div id="shade" hidden></div>
 <div id="toast" role="status" lang="ru" hidden></div>
-<nav hidden><button data-t="profile">Profile</button><button data-t="log">Log / Max Rep</button><button data-t="history">History</button><button data-t="exp">Расходы</button><button data-t="weight">Weight</button><button data-t="reading">Reading</button><button data-t="wake">Wake-up</button><button data-t="settings">Settings</button></nav>
+<nav hidden><button data-t="profile">Profile</button><button data-t="log">Log / Max Rep</button><button data-t="history">History</button><button data-t="exp">Finance</button><button data-t="supp">Supplements</button><button data-t="weight">Weight</button><button data-t="reading">Reading</button><button data-t="wake">Wake-up</button><button data-t="settings">Settings</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -121,8 +127,7 @@ const can=n=>needs(n).every(e=>myEq().includes(e));
 const BASE=Object.values(GROUPS).flat();
 let grp="";
 const kgText=w=>w>0?` · +${w} kg`:w<0?` · ${-w} kg assist`:"";
-const day=d=>{if(!d)return"–";const [y,m,n]=d.split("-");return prefs.dfmt==="dmy"?`${n}.${m}.${y}`:prefs.dfmt==="mdy"?`${m}/${n}/${y}`:d};
-const clock=t=>{if(prefs.tfmt!=="12"||!/^\d/.test(t))return t;const h=+t.slice(0,2);return`${h%12||12}:${t.slice(3)} ${h<12?"AM":"PM"}`};
+const day=d=>{if(!d)return"–";const [y,m,n]=d.split("-");return`${n}.${m}.${y}`};
 const kg=()=>Math.max(0,Number($("kg").value)||0);
 const $=i=>document.getElementById(i);
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -198,10 +203,10 @@ function streaks(){const have=Object.keys(days).filter(k=>days[k].sets.length).s
 let best=0,run=0,prev="";for(const k of have){const d=new Date(k+"T12:00");d.setDate(d.getDate()-1);run=key(d)===prev?run+1:1;best=Math.max(best,run);prev=k}
 return {cur:prev===ago(0)||prev===ago(1)?run:0,best,total:have.length}}
 function render(){
-list();expenses();
+list();expenses();supps();
 $("eq").replaceChildren(...Object.entries(EQUIP).map(([k,v])=>chip(v,myEq().includes(k),()=>{const e=myEq();setPref("eq",e.includes(k)?e.filter(x=>x!==k):[...e,k]);render()})));
 document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===(tab==="max"?"log":tab)));
-for(const t of ["log","history","max","profile","settings","weight","wake","reading","exp"])$(t).hidden=t!==tab;
+for(const t of ["log","history","max","profile","settings","weight","wake","reading","exp","supp"])$(t).hidden=t!==tab;
 $("mode").hidden=tab!=="log"&&tab!=="max";document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===tab));
 $("pick").hidden=tab!=="log"&&tab!=="max";
 $("add").disabled=$("msave").disabled=!ready;
@@ -229,7 +234,7 @@ const list2=t=>Object.values(items).filter(x=>x.type===t).sort((a,b)=>b.date.loc
 const drop=id=>{gone[id]=1;delete items[id]};
 const cards=(box,a)=>$(box).replaceChildren(...a.map(([l,v])=>{const d=el("div",l);d.append(el("div",v,"big"));return d}));
 function extra(){
-const lb=prefs.wunit==="lb",f=lb?2.20462:1,un=lb?"lb":"kg",w=list2("w").map(x=>({...x,v:+(x.v*f).toFixed(1)})),[c,p]=w;
+const un="kg",w=list2("w").map(x=>({...x,v:+x.v.toFixed(1)})),[c,p]=w;
 cards("wstats",[["Current, "+un,c?.v??"–"],["Previous, "+un,p?.v??"–"],["Change, "+un,p?(c.v-p.v>0?"+":"")+(c.v-p.v).toFixed(1):"–"],["Last updated",day(c?.date)]]);
 const pts=w.filter(x=>x.date>=ago(+$("range").value-1)).reverse();
 if(pts.length>1){const t=x=>Date.parse(x.date),vs=pts.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),a=t(pts[0]),span=t(pts.at(-1))-a||1;
@@ -240,9 +245,9 @@ fill("wlist",w,x=>x.v+" "+un,x=>day(x.date)+(x.note?" · "+x.note:""),"No weight
 const u=list2("u"),goal=prefs.target||"07:00",ok=u.filter(x=>x.v<=goal).map(x=>x.date).reverse();
 let best=0,run=0,prev="";for(const k of ok){const d=new Date(k+"T12:00");d.setDate(d.getDate()-1);run=key(d)===prev?run+1:1;best=Math.max(best,run);prev=k}
 const mins=u.map(x=>+x.v.slice(0,2)*60+ +x.v.slice(3)),av=Math.round(mins.reduce((a,b)=>a+b,0)/mins.length);
-cards("ustats",[["Target",clock(goal)],["Last",clock(u[0]?.v??"–")],["Average",u.length?String(Math.floor(av/60)).padStart(2,"0")+":"+String(av%60).padStart(2,"0"):"–"],["Current streak",prev>=ago(1)?run:0],["Best streak",best]]);
+cards("ustats",[["Target",goal],["Last",u[0]?.v??"–"],["Average",u.length?String(Math.floor(av/60)).padStart(2,"0")+":"+String(av%60).padStart(2,"0"):"–"],["Current streak",prev>=ago(1)?run:0],["Best streak",best]]);
 $("target").value=goal;
-fill("ulist",u,x=>`${x.v<=goal?"✓":"✗"} ${clock(x.v)}`,x=>day(x.date)+(x.note?" · "+x.note:""),"No wake-up records yet. Log your first wake-up.");
+fill("ulist",u,x=>`${x.v<=goal?"✓":"✗"} ${x.v}`,x=>day(x.date)+(x.note?" · "+x.note:""),"No wake-up records yet. Log your first wake-up.");
 const books=list2("b"),rs=reading().sort((a,b)=>b.date.localeCompare(a.date)||made(b)-made(a)),title=i=>books.find(b=>b.id===i)?.title||"Deleted book",dates=new Set(rs.map(x=>x.date));
 let n=dates.has(ago(0))?0:1,streak=0;while(dates.has(ago(n))){streak++;n++}
 const sum=(a,k)=>a.reduce((t,x)=>t+(x[k]||0),0);
@@ -251,6 +256,41 @@ options("rbook",books.map(b=>[b.id,b.title]));$("rbook").options[0].text="Choose
 fill("books",books,b=>b.title,b=>{const r=chain(b.id).at(-1)?.end??b.start??0;return(b.author?b.author+" · ":"")+(b.total?`${r} / ${b.total} pages · ${Math.min(100,r/b.total*100).toFixed(1)}%`:"Page "+r)},"No books yet. Add your first book.");
 fill("rlist",rs,x=>title(x.book),x=>`${day(x.date)} · p. ${x.start} → ${x.end} · ${x.v} pages · ${x.min} min${x.note?" · "+x.note:""}`,"No reading sessions yet. Start tracking your progress.");
 }
+// Supplements (stored in items: supplement_def / supplement_log)
+const SEED=[["creatine","Креатин","7 г"],["d3k2","D3 + K2",""],["omega3","Омега-3",""],["magnesium","Магний",""]];
+let sday="",sedit=null;
+const defs=()=>Object.values(items).filter(x=>x.type==="supplement_def").sort((a,b)=>a.c-b.c);
+const logId=(d,id)=>`sl_${d}_${id}`;
+function seed(){let added=false;SEED.forEach(([k,name,dose],i)=>{const id="sd_"+k;if(!items[id]){items[id]={id,type:"supplement_def",date:"",name,dose,arch:false,c:i,at:0};added=true}});if(added)persist()}
+function putDef(x){items[x.id]={...x,at:Date.now()};save();render()}
+function sclear(){sedit=null;$("sform").hidden=true;$("sname").value=$("sdose").value=$("serr").textContent=""}
+function sopen(x){sclear();sedit=x?.id||null;$("sform").hidden=false;$("sarch").hidden=!x;if(x){$("sname").value=x.name;$("sdose").value=x.dose}$("sname").focus()}
+const full=x=>x.name+(x.dose?" — "+x.dose:"");
+function supps(){seed();const d=sday||ago(0),all=defs(),taken=(k,id)=>!!items[logId(k,id)]?.taken;
+$("stoday").textContent="Сегодня: "+day(ago(0));$("sdate").value=d;
+$("slist").replaceChildren(...all.filter(x=>!x.arch||taken(d,x.id)).map(x=>{const r=el("div",null,"row"),l=el("label"),c=el("input"),b=el("button","✎");
+c.type="checkbox";c.checked=taken(d,x.id);c.onchange=()=>{const id=logId(d,x.id);items[id]={id,type:"supplement_log",date:d,supp:x.id,taken:c.checked,at:Date.now()};save();render()};
+b.setAttribute("aria-label","Изменить: "+x.name);b.onclick=()=>sopen(x);l.append(c,el("span",full(x)+(x.arch?" (в архиве)":"")));r.append(l,b);return r}));
+const old=all.filter(x=>x.arch);$("sarchived").replaceChildren(...(old.length?[el("h2","Архив")]:[]));
+for(const x of old){const r=el("div",null,"row"),b=el("button","Восстановить");b.onclick=()=>putDef({...x,arch:false});r.append(el("div",full(x)),b);$("sarchived").append(r)}
+const by={};for(const x of list2("supplement_log"))if(x.taken&&items[x.supp])(by[x.date]??=[]).push(x.supp);
+$("shist").replaceChildren(...Object.keys(by).sort().reverse().slice(0,30).map(k=>{const r=el("div",null,"row"),t=el("div",day(k)),b=el("button","Открыть");t.append(el("small",all.filter(x=>by[k].includes(x.id)).map(x=>x.name).join(", ")));b.onclick=()=>{sday=k;render();$("sdate").scrollIntoView({block:"center"})};r.append(t,b);return r}));
+if(!Object.keys(by).length)$("shist").append(el("p","Отметок пока нет."))}
+$("sdate").onchange=()=>{const v=$("sdate").value;sday=v===ago(0)?"":v;render()};
+$("snew").onclick=()=>sopen();$("scancel").onclick=sclear;
+$("sarch").onclick=()=>{const x=items[sedit];sclear();putDef({...x,arch:true})};
+$("sform").onsubmit=e=>{e.preventDefault();const name=$("sname").value.trim().replace(/\s+/g," "),dose=$("sdose").value.trim(),norm=v=>v.toLowerCase().replace(/\s/g,"");
+if(!name)return $("serr").textContent="Введите название.";
+const dup=defs().find(x=>x.id!==sedit&&norm(x.name)===norm(name));if(dup)return $("serr").textContent=dup.arch?"Такая добавка есть в архиве — восстановите её.":"Такая добавка уже есть.";
+const x=items[sedit]||{id:"sd_"+uid(),type:"supplement_def",date:"",arch:false,c:Date.now()};sclear();putDef({...x,name,dose})};
+// Time: always 24h HH:MM
+function hm(v){const m=String(v).trim().match(/^(\d{1,2})[:. ]?(\d\d)$/);return m&&+m[1]<24&&+m[2]<60?m[1].padStart(2,"0")+":"+m[2]:""}
+document.querySelectorAll(".hm").forEach(i=>i.addEventListener("blur",()=>{if(hm(i.value))i.value=hm(i.value)}));
+// Dates: shown as DD.MM.YYYY, input value stays ISO
+const VAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+document.querySelectorAll('input[type=date]').forEach(i=>{const w=el("div",null,"dwrap"),t=el("span"),show=()=>t.textContent=i.value?day(i.value):"DD.MM.YYYY";
+i.before(w);w.append(t,i);Object.defineProperty(i,"value",{get(){return VAL.get.call(i)},set(v){VAL.set.call(i,v);show()}});
+i.addEventListener("input",show);i.addEventListener("change",show);i.addEventListener("click",()=>{try{i.showPicker()}catch(e){}});show()});
 const editId={};
 const made=x=>x.c??x.at;
 function chain(id){let prev=items[id]?.start||0;return list2("r").filter(x=>x.book===id).sort((a,b)=>a.date.localeCompare(b.date)||made(a)-made(b)).map(x=>{const start=prev,end=x.end??start+(x.v||0);prev=end;return{...x,start,end,v:Math.max(0,end-start)}})}
@@ -260,14 +300,14 @@ function preview(){const{b,prev}=around(),v=$("rpages").value;$("rinfo").textCon
 for(const i of ["rbook","rdate","rpages"])$(i).oninput=preview;
 const put1=(type,data)=>{const id=editId[type]||uid();items[id]={...data,id,type,at:Date.now()};delete editId[type];save();render();say("Saved.")};
 const val=i=>$(i).value.trim(),set=o=>{for(const k in o)$(k).value=o[k]??""};
-function load(x){editId[x.type]=x.id;const f=prefs.wunit==="lb"?2.20462:1;
+function load(x){editId[x.type]=x.id;
 if(x.type==="w")set({wdate:x.date,wval:x.v,wnote:x.note});
 if(x.type==="u")set({udate:x.date,utime:items[x.id].v,unote:x.note});
 if(x.type==="b")set({btitle:x.title,bauthor:x.author,btotal:x.total,bstart:x.start||0});
 if(x.type==="r")set({rbook:x.book,rdate:x.date,rpages:x.end,rmin:x.min,rnote:x.note});
 say("Change the fields in the form, then press Save.")}
-$("wsave").onclick=()=>{const v=+val("wval"),d=val("wdate");if(!(v>0)||!d)return say("Enter a date and weight.");put1("w",{date:d,v:prefs.wunit==="lb"?v/2.20462:v,note:val("wnote")});set({wval:"",wnote:""})};
-$("usave").onclick=()=>{const v=val("utime"),d=val("udate");if(!v||!d)return say("Enter a date and time.");for(const x of list2("u"))if(x.date===d&&x.id!==editId.u)drop(x.id);put1("u",{date:d,v,note:val("unote")});set({unote:""})};
+$("wsave").onclick=()=>{const v=+val("wval"),d=val("wdate");if(!(v>0)||!d)return say("Enter a date and weight.");put1("w",{date:d,v,note:val("wnote")});set({wval:"",wnote:""})};
+$("usave").onclick=()=>{const v=hm(val("utime")),d=val("udate");if(!v||!d)return say("Enter a date and time.");for(const x of list2("u"))if(x.date===d&&x.id!==editId.u)drop(x.id);put1("u",{date:d,v,note:val("unote")});set({unote:""})};
 $("bsave").onclick=()=>{const t=val("btitle"),start=+val("bstart")||0,total=+val("btotal")||0,first=editId.b&&chain(editId.b)[0];
 if(!t)return say("Enter a book title.");if(start<0||(total&&start>total)||(first&&start>first.end))return say("Initial page cannot be negative, above total pages or above the first session's page.");
 put1("b",{date:"",title:t,author:val("bauthor"),total,start});set({btitle:"",bauthor:"",btotal:"",bstart:0})};
@@ -282,11 +322,11 @@ $("rdate").value=ago(0);
 const download=(name,text,type)=>{const a=el("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()};
 $("bexp").onclick=()=>download("rep-log-backup.json",JSON.stringify({days,maxes,gone,items}),"application/json");
 $("bimp").onchange=async()=>{try{const d=JSON.parse(await $("bimp").files[0].text());if(!d.days||!d.maxes)throw 0;merge(d);save();render();say("Backup restored.")}catch(e){say("This file is not a valid backup.")}$("bimp").value=""};
-$("target").onchange=()=>{setPref("target",$("target").value);render()};
+$("target").onchange=()=>{if(!hm($("target").value))return say("Enter time as HH:MM, 00:00–23:59.");$("target").value=hm($("target").value);setPref("target",$("target").value);render()};
 const num=i=>{const v=Math.floor(Number($(i).value));return v>0?v:0};
 const menu=o=>{document.querySelector("nav").hidden=$("shade").hidden=!o;$("burger").setAttribute("aria-expanded",o)};
 $("burger").onclick=()=>menu(document.querySelector("nav").hidden);$("shade").onclick=()=>menu(false);
-document.querySelectorAll("nav button,#mode button").forEach(b=>b.onclick=()=>{tab=b.dataset.t||b.dataset.m;if(tab==="exp"&&!eid&&!$("xamount").value){$("xdate").value=ago(0);emonth=ago(0).slice(0,7)}$("msg").textContent="";menu(false);render()});
+document.querySelectorAll("nav button,#mode button").forEach(b=>b.onclick=()=>{tab=b.dataset.t||b.dataset.m;if(tab==="exp"&&!eid&&!$("xamount").value){$("xdate").value=ago(0);emonth=ago(0).slice(0,7)}if(tab==="supp"){sday="";sclear()}$("msg").textContent="";menu(false);render()});
 $("q").oninput=list;
 $("minus").onclick=()=>$("num").value=Math.max(1,num("num")-1);
 $("plus").onclick=()=>$("num").value=num("num")+1;
@@ -311,9 +351,9 @@ const id=slug(sel),data={ex:sel,history:[...(maxes[id]?.history||[]),{id:uid(),v
 function start(){ready=true;$("msg").textContent="";render()}
 function local(){$("acct").textContent="Not signed in. Data stays in this browser only.";try{const s=JSON.parse(localStorage.getItem("replog"));if(s){days=s.days;maxes=s.maxes}}catch(e){}start();$("msg").textContent="Saving on this device only."}
 $("csv").onclick=()=>{const q=v=>'"'+String(v).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';
-const out=["date,exercise,value,unit,type,weight_kg,category,notes,assist_kg,equipment"];const cat=catOf;for(const k of Object.keys(days).sort())for(const s of days[k].sets)out.push([k,q(label(s.ex)),s.n,unit(s.ex),"set",s.w||0,q(cat(s.ex)),q(s.note||""),s.a||0,q(s.eq||"")].join());
-for(const x of Object.values(maxes))for(const h of x.history)out.push([h.date,q(label(x.ex)),h.v,unit(x.ex),"max",h.w||0,q(cat(x.ex))].join());
-const pg=new Map(reading().map(x=>[x.id,x.v]));for(const x of Object.values(items)){const t={w:["kg","weight"],u:["time","wake-up"],r:["pages","reading"]}[x.type];if(t)out.push([x.date,x.type==="r"?q(items[x.book]?.title||""):"",pg.get(x.id)??x.v,...t,"","",q([x.note,x.min?x.min+" min":""].filter(Boolean).join("; "))].join())}
+const out=["date,exercise,value,unit,type,weight_kg,category,notes,assist_kg,equipment"];const cat=catOf;for(const k of Object.keys(days).sort())for(const s of days[k].sets)out.push([day(k),q(label(s.ex)),s.n,unit(s.ex),"set",s.w||0,q(cat(s.ex)),q(s.note||""),s.a||0,q(s.eq||"")].join());
+for(const x of Object.values(maxes))for(const h of x.history)out.push([day(h.date),q(label(x.ex)),h.v,unit(x.ex),"max",h.w||0,q(cat(x.ex))].join());
+const pg=new Map(reading().map(x=>[x.id,x.v]));for(const x of Object.values(items)){const t={w:["kg","weight"],u:["time","wake-up"],r:["pages","reading"]}[x.type];if(t)out.push([day(x.date),x.type==="r"?q(items[x.book]?.title||""):"",pg.get(x.id)??x.v,...t,"","",q([x.note,x.min?x.min+" min":""].filter(Boolean).join("; "))].join())}
 const a=el("a");a.href=URL.createObjectURL(new Blob([out.join("\n")],{type:"text/csv"}));a.download="rep-log.csv";a.click()};
 const ECATS=["Карманные деньги брату","Еда и снеки на работе","Домашний интернет (Wi-Fi)","Фастфуд / еда вне дома","Мобильная связь","Покупки на Pinduoduo","Бензин","Мойка автомобиля","Продукты домой","Автобус","Такси","Парковка","Стики","Компьютерный клуб (CS)","Подписки","Другое"];
 let emonth=ago(0).slice(0,7),eid=null,toastT;
@@ -337,7 +377,7 @@ $("xcancel").onclick=eclear;
 const shift=n=>{const[y,m]=emonth.split("-");emonth=key(new Date(y,m-1+n,1)).slice(0,7);expenses()};
 $("eprev").onclick=()=>shift(-1);$("enext").onclick=()=>shift(1);
 $("ecsv").onclick=()=>{const q=v=>{const t=String(v).replace(/^([=+\-@])/,"'$1");return/[;,"\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
-const out=["Дата;Сумма, тг;Статья расхода;Комментарий",...inMonth().reverse().map(x=>[x.date,String(x.v).replace(".",","),q(x.cat),q(x.note)].join(";"))];
+const out=["Дата;Сумма, тг;Статья расхода;Комментарий",...inMonth().reverse().map(x=>[day(x.date),String(x.v).replace(".",","),q(x.cat),q(x.note)].join(";"))];
 download(`expenses_${emonth}.csv`,"\uFEFF"+out.join("\r\n"),"text/csv;charset=utf-8")};
 eclear();
 setInterval(()=>{if(restAt){const t=Math.floor((Date.now()-restAt)/1000);$("rest").textContent=t>600?"":`Rest ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}},1000);
@@ -354,15 +394,14 @@ $("signout").onclick=async()=>{await sb.auth.signOut({scope:"local"});account(nu
 $("sync").onclick=sync;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()})}
 else account(null);
-for(const k of ["wunit","dfmt","tfmt"]){$(k).value=prefs[k]||$(k).value;$(k).onchange=()=>{setPref(k,$(k).value);render()}}
 const hello=()=>$("pname").value=prefs.name||"";hello();$("pname").onchange=()=>setPref("name",val("pname"));
 const SHEETS={Summary:["Metric|text||Name of the statistic","Value|number or text|see Unit|Calculated for the selected period","Unit|text||"],
-Workouts:["Workout ID|text||One workout per training date","Date|date|YYYY-MM-DD|","Categories|text||","Exercises|text||","Sets|number||Count of sets","Reps|number|reps|Timed holds excluded"],
-"Workout Sets":["Set ID|text||Unique","Workout ID|text||Links to Workouts","Date|date|YYYY-MM-DD|","Category|text||","Exercise|text||","Set Number|number||Order within exercise and date","Reps|number|reps|Empty for timed holds","Hold Time|number|seconds|Timed holds only","Added Weight|number|kg|","Assistance Weight|number|kg|","Equipment|text||","Notes|text||"],
-"Personal Records":["Exercise|text||","Category|text||","Best Result|number|Result Unit|Best per exercise and load up to period end","Result Unit|text||","Added Weight|number|kg|","Assistance Weight|number|kg|","Record Date|date|YYYY-MM-DD|","Set In Period|text|Yes/No|","Source|text||Manual or Log"],
-Weight:["Entry ID|text||","Date|date|YYYY-MM-DD|","Weight|number|Unit|","Unit|text|kg/lb|","Notes|text||"],
-Reading:["Session ID|text||","Book ID|text||","Book Title|text||","Date|date|YYYY-MM-DD|","Starting Page|number||End page of previous session or initial page","Ending Page|number||","Pages Read|number|pages|Ending minus starting","Reading Time|number|minutes|Optional","Notes|text||"],
-"Wake-up":["Entry ID|text||","Date|date|YYYY-MM-DD|","Target Time|text|HH:MM|Current target","Actual Time|text|HH:MM|","Difference|number|minutes|Actual minus target","On Time|text|Yes/No|Difference of 0 or less","Notes|text||"]};
+Workouts:["Workout ID|text||One workout per training date","Date|date|DD.MM.YYYY|","Categories|text||","Exercises|text||","Sets|number||Count of sets","Reps|number|reps|Timed holds excluded"],
+"Workout Sets":["Set ID|text||Unique","Workout ID|text||Links to Workouts","Date|date|DD.MM.YYYY|","Category|text||","Exercise|text||","Set Number|number||Order within exercise and date","Reps|number|reps|Empty for timed holds","Hold Time|number|seconds|Timed holds only","Added Weight|number|kg|","Assistance Weight|number|kg|","Equipment|text||","Notes|text||"],
+"Personal Records":["Exercise|text||","Category|text||","Best Result|number|Result Unit|Best per exercise and load up to period end","Result Unit|text||","Added Weight|number|kg|","Assistance Weight|number|kg|","Record Date|date|DD.MM.YYYY|","Set In Period|text|Yes/No|","Source|text||Manual or Log"],
+Weight:["Entry ID|text||","Date|date|DD.MM.YYYY|","Weight|number|Unit|","Unit|text|kg|","Notes|text||"],
+Reading:["Session ID|text||","Book ID|text||","Book Title|text||","Date|date|DD.MM.YYYY|","Starting Page|number||End page of previous session or initial page","Ending Page|number||","Pages Read|number|pages|Ending minus starting","Reading Time|number|minutes|Optional","Notes|text||"],
+"Wake-up":["Entry ID|text||","Date|date|DD.MM.YYYY|","Target Time|text|HH:MM|Current target","Actual Time|text|HH:MM|","Difference|number|minutes|Actual minus target","On Time|text|Yes/No|Difference of 0 or less","Notes|text||"]};
 function report(from,to){const inP=d=>d>=from&&d<=to,byDate=(a,b)=>a.date.localeCompare(b.date),hold=k=>unit(k)!=="reps",data={};
 const dk=Object.keys(days).filter(k=>inP(k)&&days[k].sets.length).sort(),sets=[];
 data.Workouts=dk.map(k=>{const a=days[k].sets,n={};for(const x of a){n[x.ex]=(n[x.ex]||0)+1;sets.push([x.id,"W-"+k,k,catOf(x.ex),label(x.ex),n[x.ex],hold(x.ex)?null:x.n,hold(x.ex)?x.n:null,x.a?0:x.w||0,x.a||0,x.eq||"",x.note||""])}
@@ -372,16 +411,17 @@ const rec={},put=(ex,v,w,date,src)=>{if(date>to)return;const k=ex+"|"+w,o=rec[k]
 for(const x of Object.values(maxes))for(const h of x.history)if(!gone[h.id])put(x.ex,h.v,h.w||0,h.date,"Manual");
 for(const[k,d]of Object.entries(days))for(const x of d.sets)put(x.ex,x.n,x.a?-x.a:x.w||0,k,"Log");
 const recs=Object.values(rec);data["Personal Records"]=recs.map(r=>[label(r.ex),catOf(r.ex),r.v,unit(r.ex),Math.max(r.w,0),Math.max(-r.w,0),r.date,inP(r.date)?"Yes":"No",r.src]);
-const lb=prefs.wunit==="lb",conv=v=>+(v*(lb?2.20462:1)).toFixed(1),allW=list2("w").sort((a,b)=>byDate(a,b)||a.at-b.at),w=allW.filter(x=>inP(x.date)),base=allW.filter(x=>x.date<from).at(-1)||w[0],cur=w.at(-1);
-data.Weight=w.map(x=>[x.id,x.date,conv(x.v),lb?"lb":"kg",x.note||""]);
+const conv=v=>+v.toFixed(1),allW=list2("w").sort((a,b)=>byDate(a,b)||a.at-b.at),w=allW.filter(x=>inP(x.date)),base=allW.filter(x=>x.date<from).at(-1)||w[0],cur=w.at(-1);
+data.Weight=w.map(x=>[x.id,x.date,conv(x.v),"kg",x.note||""]);
 const rs=reading().filter(x=>inP(x.date)).sort(byDate);
 data.Reading=rs.map(x=>[x.id,x.book,items[x.book]?.title||"Deleted book",x.date,x.start,x.end,x.v,x.min||null,x.note||""]);
 const goal=prefs.target||"07:00",mins=t=>+t.slice(0,2)*60+ +t.slice(3),u=list2("u").filter(x=>inP(x.date)).sort(byDate),av=u.length&&Math.round(u.reduce((t,x)=>t+mins(x.v),0)/u.length),pad=n=>String(n).padStart(2,"0");
 data["Wake-up"]=u.map(x=>[x.id,x.date,goal,x.v,mins(x.v)-mins(goal),x.v<=goal?"Yes":"No",x.note||""]);
 const tot=(a,i)=>a.reduce((t,r)=>t+(r[i]||0),0);
-data.Summary=[["Period start",from==="0000"?"All time":from,""],["Period end",to==="9999"?"Latest":to,""],["Total Workouts",dk.length,"days"],["Total Sets",sets.length,"sets"],["Total Reps",tot(sets,6),"reps"],["Personal Records",recs.filter(r=>inP(r.date)).length,"records"],["Current Weight",cur?conv(cur.v):null,lb?"lb":"kg"],["Weight Change",cur?+(conv(cur.v)-conv(base.v)).toFixed(1):null,lb?"lb":"kg"],["Total Reading Pages",tot(data.Reading,6),"pages"],["Total Reading Time",tot(data.Reading,7),"minutes"],["Number of Books",new Set(rs.map(x=>x.book)).size,"books read in period"],["Average Wake-up Time",u.length?pad(Math.floor(av/60))+":"+pad(av%60):null,"HH:MM"],["Wake-up Consistency",u.length?Math.round(u.filter(x=>x.v<=goal).length/u.length*100):null,"% of recorded days on time"]];
+data.Summary=[["Period start",from==="0000"?"All time":from,""],["Period end",to==="9999"?"Latest":to,""],["Total Workouts",dk.length,"days"],["Total Sets",sets.length,"sets"],["Total Reps",tot(sets,6),"reps"],["Personal Records",recs.filter(r=>inP(r.date)).length,"records"],["Current Weight",cur?conv(cur.v):null,"kg"],["Weight Change",cur?+(conv(cur.v)-conv(base.v)).toFixed(1):null,"kg"],["Total Reading Pages",tot(data.Reading,6),"pages"],["Total Reading Time",tot(data.Reading,7),"minutes"],["Number of Books",new Set(rs.map(x=>x.book)).size,"books read in period"],["Average Wake-up Time",u.length?pad(Math.floor(av/60))+":"+pad(av%60):null,"HH:MM"],["Wake-up Consistency",u.length?Math.round(u.filter(x=>x.v<=goal).length/u.length*100):null,"% of recorded days on time"]];
 const wb=XLSX.utils.book_new(),dict=[["Sheet","Column","Data type","Unit","Rule"]],add=(n,rows,head)=>{const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws["!cols"]=head.map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,ws,n)};
-for(const[n,cols]of Object.entries(SHEETS)){const c=cols.map(x=>x.split("|"));dict.push(...c.map(x=>[n,...x]));add(n,data[n],c.map(x=>x[0]))}
+const xd=v=>/^\d{4}-\d\d-\d\d$/.test(v)?{t:"n",v:(Date.parse(v)-Date.UTC(1899,11,30))/864e5,z:"dd.mm.yyyy"}:v;
+for(const[n,cols]of Object.entries(SHEETS)){const c=cols.map(x=>x.split("|"));data[n]=data[n].map(r=>r.map((v,i)=>n==="Summary"||c[i][1]==="date"?xd(v):v));dict.push(...c.map(x=>[n,...x]));add(n,data[n],c.map(x=>x[0]))}
 add("Data Dictionary",dict.slice(1),dict[0]);return wb}
 $("xlsx").onclick=()=>{if(!window.XLSX)return say("The XLSX library did not load. Check your connection and reload.");const p=$("period").value;let from="0000",to="9999";
 if(p==="custom"){from=$("xfrom").value;to=$("xto").value;if(!from||!to||from>to)return say("Choose a valid custom date range.")}else if(p!=="all"){from=ago(+p-1);to=ago(0)}
